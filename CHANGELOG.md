@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.6](https://github.com/jrjohn/arcana-vue/compare/v1.4.5...v1.4.6) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-vue to v6.1.0 ([#239](https://github.com/jrjohn/arcana-vue/issues/239)) ([614b27b](https://github.com/jrjohn/arcana-vue/commit/614b27b655b8e83d7ec780277bc8c692932af4b4))
+
 ## [1.4.5](https://github.com/jrjohn/arcana-vue/compare/v1.4.4...v1.4.5) (2026-12-01)
 
 
