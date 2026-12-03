@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.10](https://github.com/jrjohn/arcana-vue/compare/v1.4.9...v1.4.10) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vue/test-utils to v2.6.0 ([#251](https://github.com/jrjohn/arcana-vue/issues/251)) ([415c7f3](https://github.com/jrjohn/arcana-vue/commit/415c7f342b2db335aedbcb6a2d079711dd3b69e4))
+* **deps:** update dependency vue to v3.5.47 ([#250](https://github.com/jrjohn/arcana-vue/issues/250)) ([4e474ae](https://github.com/jrjohn/arcana-vue/commit/4e474ae4abd685e8b9fa25c125f846b25966da82))
+
 ## [1.4.9](https://github.com/jrjohn/arcana-vue/compare/v1.4.8...v1.4.9) (2026-12-03)
 
 
