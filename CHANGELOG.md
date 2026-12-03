@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.9](https://github.com/jrjohn/arcana-vue/compare/v1.4.8...v1.4.9) (2026-12-03)
+
+
+### Bug Fixes
+
+* **security:** safe-qube 88.8 → 98.0 ([#248](https://github.com/jrjohn/arcana-vue/issues/248)) ([1bff9a9](https://github.com/jrjohn/arcana-vue/commit/1bff9a94e159486017b636611e041d0288974a9a))
+
 ## [1.4.8](https://github.com/jrjohn/arcana-vue/compare/v1.4.7...v1.4.8) (2026-12-03)
 
 
