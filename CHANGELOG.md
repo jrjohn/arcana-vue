@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.8](https://github.com/jrjohn/arcana-vue/compare/v1.4.7...v1.4.8) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency axios to v1.22.0 ([#246](https://github.com/jrjohn/arcana-vue/issues/246)) ([336ae3c](https://github.com/jrjohn/arcana-vue/commit/336ae3c27631b9a2c5665026afdb688425a635c2))
+* **deps:** update dependency vue-router to v5.6.1 ([#245](https://github.com/jrjohn/arcana-vue/issues/245)) ([3aa304c](https://github.com/jrjohn/arcana-vue/commit/3aa304c8183bc95e4317c0e4059b6f26e91c4501))
+
 ## [1.4.7](https://github.com/jrjohn/arcana-vue/compare/v1.4.6...v1.4.7) (2026-12-02)
 
 
