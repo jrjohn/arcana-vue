@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.11](https://github.com/jrjohn/arcana-vue/compare/v1.4.10...v1.4.11) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** override glob ^14.0.7 / minimatch ^11.0.10 (js-beautify 傳遞依賴) ([a0af49f](https://github.com/jrjohn/arcana-vue/commit/a0af49f0c2f55885c87ce8071c549088b1a8c602))
+* **deps:** override glob to 14 and minimatch to 11 ([#253](https://github.com/jrjohn/arcana-vue/issues/253)) ([a0af49f](https://github.com/jrjohn/arcana-vue/commit/a0af49f0c2f55885c87ce8071c549088b1a8c602))
+
 ## [1.4.10](https://github.com/jrjohn/arcana-vue/compare/v1.4.9...v1.4.10) (2026-12-03)
 
 
