@@ -2,7 +2,7 @@
 # Arcana Vue
 
 [![Architecture Rating](.github/badges/architecture-rating-10-0-10-brightgreen--a3acccb3.svg)](#architecture-evaluation)
-![Vue](.github/badges/vue-3-5-46-42b883-18448e2f.svg)
+![Vue](.github/badges/vue-3-5-47-42b883-e938dafe.svg)
 ![TypeScript](.github/badges/typescript-7-0-2-blue-041bcf96.svg)
 ![Vite](.github/badges/vite-8-4-1-646cff-96c86ad6.svg)
 
