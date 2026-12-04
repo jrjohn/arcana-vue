@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.12](https://github.com/jrjohn/arcana-vue/compare/v1.4.11...v1.4.12) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update dependency glob to v15 ([#255](https://github.com/jrjohn/arcana-vue/issues/255)) ([acd098c](https://github.com/jrjohn/arcana-vue/commit/acd098c82d0c7135d5d73cb9f04444e77bfb8c70))
+
 ## [1.4.11](https://github.com/jrjohn/arcana-vue/compare/v1.4.10...v1.4.11) (2026-12-04)
 
 
