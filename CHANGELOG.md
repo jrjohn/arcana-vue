@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.13](https://github.com/jrjohn/arcana-vue/compare/v1.4.12...v1.4.13) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency fake-indexeddb to v6.2.9 ([#257](https://github.com/jrjohn/arcana-vue/issues/257)) ([d28657a](https://github.com/jrjohn/arcana-vue/commit/d28657ae0dd47983018ed85124834cf79678afa1))
+* **deps:** update dependency inversify to v8.3.1 ([#258](https://github.com/jrjohn/arcana-vue/issues/258)) ([1897f21](https://github.com/jrjohn/arcana-vue/commit/1897f21546159d612a88137f557d8061369fd160))
+
 ## [1.4.12](https://github.com/jrjohn/arcana-vue/compare/v1.4.11...v1.4.12) (2026-12-04)
 
 
