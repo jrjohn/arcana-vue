@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.15](https://github.com/jrjohn/arcana-vue/compare/v1.4.14...v1.4.15) (2026-12-06)
+
+
+### Bug Fixes
+
+* **image:** 1/26 → 0/0 critical/high ([#262](https://github.com/jrjohn/arcana-vue/issues/262)) ([8c5bdc5](https://github.com/jrjohn/arcana-vue/commit/8c5bdc515c04fcb534bc30d4088164f1a3576e15))
+* **image:** runtime 基底補 apk upgrade,critical/high 1/26 → 0/0 ([8c5bdc5](https://github.com/jrjohn/arcana-vue/commit/8c5bdc515c04fcb534bc30d4088164f1a3576e15))
+
 ## [1.4.14](https://github.com/jrjohn/arcana-vue/compare/v1.4.13...v1.4.14) (2026-12-05)
 
 
