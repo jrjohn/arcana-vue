@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.16](https://github.com/jrjohn/arcana-vue/compare/v1.4.15...v1.4.16) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vue-tsc to v3.4.1 ([#265](https://github.com/jrjohn/arcana-vue/issues/265)) ([d8b68ab](https://github.com/jrjohn/arcana-vue/commit/d8b68abedcdd5b2754c6e35ceea79bf9b6a0ca4b))
+
 ## [1.4.15](https://github.com/jrjohn/arcana-vue/compare/v1.4.14...v1.4.15) (2026-12-06)
 
 
