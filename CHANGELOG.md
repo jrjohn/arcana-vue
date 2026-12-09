@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.19](https://github.com/jrjohn/arcana-vue/compare/v1.4.18...v1.4.19) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.0 ([#273](https://github.com/jrjohn/arcana-vue/issues/273)) ([99c46a0](https://github.com/jrjohn/arcana-vue/commit/99c46a08bfc40de57293a3df2eea6a39bd251bc5))
+
 ## [1.4.18](https://github.com/jrjohn/arcana-vue/compare/v1.4.17...v1.4.18) (2026-12-09)
 
 
