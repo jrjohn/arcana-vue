@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.18](https://github.com/jrjohn/arcana-vue/compare/v1.4.17...v1.4.18) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency sass to v1.109.0 ([#270](https://github.com/jrjohn/arcana-vue/issues/270)) ([ee4229b](https://github.com/jrjohn/arcana-vue/commit/ee4229b399ebf2760a9f4fd9b5e3fdcd53bcabe6))
+
 ## [1.4.17](https://github.com/jrjohn/arcana-vue/compare/v1.4.16...v1.4.17) (2026-12-08)
 
 
