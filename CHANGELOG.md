@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.20](https://github.com/jrjohn/arcana-vue/compare/v1.4.19...v1.4.20) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.2 ([#278](https://github.com/jrjohn/arcana-vue/issues/278)) ([3032975](https://github.com/jrjohn/arcana-vue/commit/303297530c82855dc9c70e5df84a6600f1fa4932))
+* **deps:** update dependency jsdom to v31.1.0 ([#279](https://github.com/jrjohn/arcana-vue/issues/279)) ([950e046](https://github.com/jrjohn/arcana-vue/commit/950e046c566f54e06a64081000822b4af824ee14))
+
 ## [1.4.19](https://github.com/jrjohn/arcana-vue/compare/v1.4.18...v1.4.19) (2026-12-09)
 
 
