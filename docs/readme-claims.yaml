@@ -1,0 +1,97 @@
+# README claim -> wiring + tests ledger, checked by arch-qube rule `readme-claims` (#23).
+# Format: https://github.com/jrjohn/arcana-arch-qube/blob/main/docs/readme-claims.md
+version: 1
+claims:
+  # --- Security Features table ---
+  - id: xss-prevention
+    readme: "XSS Prevention"
+    wired:
+      - symbol: containsXss
+        from: src/domain/validators/user.validator.ts
+      - sanitizationService
+    tests:
+      - tests/domain/services/sanitization.service.spec.ts
+      - tests/domain/validators/user.validator.spec.ts
+  - id: input-sanitization
+    readme: "Input Sanitization"
+    wired:
+      - symbol: sanitizationService
+        from: src/presentation/view-models/user-form.view-model.ts
+    tests:
+      - tests/domain/services/sanitization.service.spec.ts
+      - tests/presentation/view-models/user-form.view-model.spec.ts
+  - id: sql-injection
+    readme: "SQL Injection | Experimental"
+    status: experimental
+    tests: []
+  - id: path-traversal
+    readme: "Path Traversal | Experimental"
+    status: experimental
+    tests: []
+  - id: url-validation
+    readme: "URL Validation | Experimental"
+    status: experimental
+    tests: []
+
+  # --- Architecture Evaluation table / pattern sections ---
+  - id: layers
+    readme: "Clean 3-layer architecture"
+    wired:
+      - symbol: UserRepositoryImpl
+        from: src/core/di/container.ts
+      - UserDaoImpl
+    tests:
+      - tests/data/repositories/user.repository.spec.ts
+  - id: mvvm-ioe
+    readme: "Sophisticated I/O/E pattern"
+    wired:
+      - useUserListViewModel
+    tests:
+      - tests/presentation/view-models/user-list.view-model.spec.ts
+  - id: four-layer-cache
+    readme: "4-layer progressive cache"
+    wired:
+      - symbol: indexedDbService
+        from: src/repository/impl/user.repository.impl.ts
+      - lruCache
+      - memoryCache
+    tests:
+      - tests/data/cache/lru-cache.service.spec.ts
+      - tests/data/cache/indexed-db.service.spec.ts
+      - tests/data/cache/memory-cache.service.spec.ts
+      - tests/integration/user-flow.spec.ts
+  - id: navgraph
+    readme: "Type-safe NavGraph pattern"
+    wired:
+      - symbol: router
+        from: src/main.ts
+    tests:
+      - tests/router/index.spec.ts
+  - id: di-container
+    readme: "InversifyJS container binds every service (tested); Experimental"
+    status: experimental
+    tests:
+      - tests/core/di/container.spec.ts
+  - id: error-boundary
+    readme: "Global boundaries + structured error types"
+    wired:
+      - errorHandler
+      - AppError
+    tests:
+      - tests/presentation/components/error/ErrorBoundary.spec.ts
+      - tests/domain/services/error-handler.service.spec.ts
+  - id: i18n
+    readme: "6 languages with interpolation support"
+    wired:
+      - symbol: useI18n
+        from: src/presentation/components/layout/HeaderComponent.vue
+      - AVAILABLE_LANGUAGES
+    tests:
+      - tests/domain/services/i18n.service.spec.ts
+  - id: offline-first
+    readme: "nothing drains the sync queue yet"
+    status: experimental
+    tests: []
+non_features:
+  - readme: "CI-enforced coverage thresholds"
+    reason: 建置設定，不是程式功能；由 CI 的 `npx vitest run --coverage`（vitest.config.ts thresholds）每次強制
