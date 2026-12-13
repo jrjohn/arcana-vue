@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.22](https://github.com/jrjohn/arcana-vue/compare/v1.4.21...v1.4.22) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jsdom to v31.3.0 ([#285](https://github.com/jrjohn/arcana-vue/issues/285)) ([870e606](https://github.com/jrjohn/arcana-vue/commit/870e606bbb1350edcc2c3423179019920c7327e8))
+* **deps:** update dependency vue-router to v5.7.1 ([#286](https://github.com/jrjohn/arcana-vue/issues/286)) ([c36fc07](https://github.com/jrjohn/arcana-vue/commit/c36fc07f49e068532d349a6439c8e2d08ff3a4d5))
+
 ## [1.4.21](https://github.com/jrjohn/arcana-vue/compare/v1.4.20...v1.4.21) (2026-12-13)
 
 
