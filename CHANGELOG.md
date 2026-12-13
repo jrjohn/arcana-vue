@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.21](https://github.com/jrjohn/arcana-vue/compare/v1.4.20...v1.4.21) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @types/node to v26.6.12 ([#281](https://github.com/jrjohn/arcana-vue/issues/281)) ([28d0260](https://github.com/jrjohn/arcana-vue/commit/28d026010fb3302543e3d3cd5193aee63662c005))
+* **deps:** update dependency jsdom to v31.2.0 ([#282](https://github.com/jrjohn/arcana-vue/issues/282)) ([38467fe](https://github.com/jrjohn/arcana-vue/commit/38467fee15503b39db1f4e4c7d4db1a6d08d4427))
+
 ## [1.4.20](https://github.com/jrjohn/arcana-vue/compare/v1.4.19...v1.4.20) (2026-12-10)
 
 
