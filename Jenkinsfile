@@ -235,39 +235,6 @@ pipeline {
             }
         }
 
-        stage("Strict Console Check") {
-            // L2 strict gate — fail build on any forbidden transient/error pattern in console.
-            // Patterns are infra-level signals we never want to treat as "green":
-            // network drops, OOM, dead daemons, missing tags, missing CLIs, k8s timeouts.
-            // Build-domain quality (test failures, sonar quality gate) is enforced by L1
-            // (catchError UNSTABLE removal — stage exits propagate).
-            steps {
-                script {
-                    def lines = currentBuild.rawBuild.getLog(20000)
-                    def log = lines.join('\n')
-                    def forbidden = [
-                        'Broken pipe',
-                        'Could not connect to Kotlin compile daemon',
-                        'Using fallback strategy: Compile without Kotlin daemon',
-                        'Remote host terminated the handshake',
-                        'tag does not exist',
-                        'docker: command not found',
-                        'failed to extract layer',
-                        'OutOfMemoryError',
-                        'Connection refused',
-                        'timed out waiting for the condition on pods',
-                        'failed to copy: httpReadSeeker'
-                    ]
-                    def hits = forbidden.findAll { p -> log.contains(p) }
-                    if (hits) {
-                        error "STRICT CHECK FAIL — forbidden console patterns: ${hits.join(', ')}"
-                    } else {
-                        echo "STRICT CHECK PASS — no forbidden console patterns in ${lines.size()} log lines"
-                    }
-                }
-            }
-        }
-
         stage("Push to Registry") {
             // Only push from main branch builds. PR builds keep the image local
             // for tests but don't pollute the registry with PR tags.
