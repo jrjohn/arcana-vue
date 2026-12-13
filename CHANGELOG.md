@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.23](https://github.com/jrjohn/arcana-vue/compare/v1.4.22...v1.4.23) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ci:** remove Strict Console Check stage — Groovy sandbox rejects rawBuild ([#283](https://github.com/jrjohn/arcana-vue/issues/283)) ([4111b39](https://github.com/jrjohn/arcana-vue/commit/4111b39b81a6b05995f981a2730a19b9a5ccf511))
+
 ## [1.4.22](https://github.com/jrjohn/arcana-vue/compare/v1.4.21...v1.4.22) (2026-12-13)
 
 
