@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.24](https://github.com/jrjohn/arcana-vue/compare/v1.4.23...v1.4.24) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vite to v8.4.3 ([#289](https://github.com/jrjohn/arcana-vue/issues/289)) ([66d0468](https://github.com/jrjohn/arcana-vue/commit/66d046853f649c78909baa9298c73e9d5e83388f))
+
 ## [1.4.23](https://github.com/jrjohn/arcana-vue/compare/v1.4.22...v1.4.23) (2026-12-13)
 
 
