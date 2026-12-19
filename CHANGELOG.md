@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.30](https://github.com/jrjohn/arcana-vue/compare/v1.4.29...v1.4.30) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vue-router to v5.7.6 ([#303](https://github.com/jrjohn/arcana-vue/issues/303)) ([17390b4](https://github.com/jrjohn/arcana-vue/commit/17390b4f76eab7f22598f315df146fafd1b2e3c7))
+* **deps:** update dependency vue-tsc to v3.4.3 ([#304](https://github.com/jrjohn/arcana-vue/issues/304)) ([260b951](https://github.com/jrjohn/arcana-vue/commit/260b951a4e52ea645aafc6a3a586d1511a42fe99))
+
 ## [1.4.29](https://github.com/jrjohn/arcana-vue/compare/v1.4.28...v1.4.29) (2026-12-19)
 
 
