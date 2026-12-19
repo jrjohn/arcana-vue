@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.29](https://github.com/jrjohn/arcana-vue/compare/v1.4.28...v1.4.29) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency pinia to v4.1.1 ([#300](https://github.com/jrjohn/arcana-vue/issues/300)) ([4fdbeb1](https://github.com/jrjohn/arcana-vue/commit/4fdbeb16967552b4bcf58ca48129d26af9ba808a))
+* **deps:** update dependency vue to v3.5.48 ([#301](https://github.com/jrjohn/arcana-vue/issues/301)) ([edf0a61](https://github.com/jrjohn/arcana-vue/commit/edf0a615ab430ffb64551444d207af56535806b5))
+
 ## [1.4.28](https://github.com/jrjohn/arcana-vue/compare/v1.4.27...v1.4.28) (2026-12-19)
 
 
