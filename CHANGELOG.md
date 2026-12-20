@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/jrjohn/arcana-vue/compare/v1.4.30...v1.5.0) (2026-12-20)
+
+
+### Features
+
+* **offline:** 離線同步佇列真的會送出 + URL 驗證接上 ([#306](https://github.com/jrjohn/arcana-vue/issues/306)) ([4f0100a](https://github.com/jrjohn/arcana-vue/commit/4f0100a7b1cb5097501b63fc891ccca69c1a0028))
+
 ## [1.4.30](https://github.com/jrjohn/arcana-vue/compare/v1.4.29...v1.4.30) (2026-12-19)
 
 
