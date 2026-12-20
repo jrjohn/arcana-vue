@@ -89,6 +89,12 @@ export interface SyncQueueItem {
   createdAt: number
   retryCount: number
   lastError?: string
+  nextAttemptAt?: number
+}
+
+export interface FailedSyncItem extends SyncQueueItem {
+  failedAt: number
+  status?: number
 }
 
 /**
@@ -107,7 +113,9 @@ export interface IIndexedDbService {
   addToSyncQueue(item: Omit<SyncQueueItem, 'id'>): Promise<void>
   getPendingSyncItems(): Promise<SyncQueueItem[]>
   removeSyncQueueItem(id: number): Promise<void>
-  updateSyncQueueRetry(id: number, error: string): Promise<void>
+  updateSyncQueueRetry(id: number, error: string, nextAttemptAt?: number): Promise<void>
+  moveSyncItemToFailed(item: SyncQueueItem, error: string, status?: number): Promise<void>
+  getFailedSyncItems(): Promise<FailedSyncItem[]>
   clearSyncQueue(): Promise<void>
 
   // Metadata

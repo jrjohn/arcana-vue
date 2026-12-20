@@ -17,11 +17,15 @@ export default defineConfig({
         'src/data/**/*.ts',
         'src/presentation/**/*.vue',
         'src/presentation/**/*.ts',
-        'src/router/**/*.ts'
+        'src/router/**/*.ts',
+        'src/repository/**/*.ts',
+        'src/dao/**/*.ts',
+        'src/core/di/container.ts',
+        'src/core/di/tokens.ts',
+        'src/main.ts'
       ],
       exclude: [
         'src/**/*.d.ts',
-        'src/main.ts',
         'src/App.vue',
         'src/vite-env.d.ts',
         'src/data/dtos/**/*.ts',

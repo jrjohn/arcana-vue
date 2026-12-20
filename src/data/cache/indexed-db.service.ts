@@ -27,6 +27,16 @@ interface SyncQueueItem {
   createdAt: number
   retryCount: number
   lastError?: string
+  /** Earliest time (ms) the drainer may retry this item; unset = now */
+  nextAttemptAt?: number
+}
+
+/**
+ * Sync item the server permanently rejected (4xx) — kept for the user, never retried
+ */
+interface FailedSyncItem extends SyncQueueItem {
+  failedAt: number
+  status?: number
 }
 
 /**
@@ -45,6 +55,7 @@ class ArcanaDatabase extends Dexie {
   users!: Table<CachedUser, number>
   syncQueue!: Table<SyncQueueItem, number>
   metadata!: Table<CacheMetadata, string>
+  syncFailed!: Table<FailedSyncItem, number>
 
   constructor() {
     super('ArcanaDB')
@@ -53,6 +64,10 @@ class ArcanaDatabase extends Dexie {
       users: 'id, email, firstName, lastName, cachedAt, syncStatus',
       syncQueue: '++id, type, entityType, entityId, createdAt',
       metadata: 'key'
+    })
+    // v2: permanent-failure area for sync items the server rejected (4xx)
+    this.version(2).stores({
+      syncFailed: '++id, failedAt'
     })
   }
 }
@@ -177,17 +192,41 @@ export const indexedDbService = {
   /**
    * Update sync queue item retry count
    */
-  async updateSyncQueueRetry(id: number, error: string): Promise<void> {
+  async updateSyncQueueRetry(id: number, error: string, nextAttemptAt?: number): Promise<void> {
     try {
       const item = await db.syncQueue.get(id)
       if (item) {
         await db.syncQueue.update(id, {
           retryCount: item.retryCount + 1,
-          lastError: error
+          lastError: error,
+          nextAttemptAt
         })
       }
     } catch (error) {
       console.error('IndexedDB updateSyncQueueRetry error:', error)
+    }
+  },
+
+  /**
+   * Move a permanently rejected item out of the queue into the failed area (atomic)
+   */
+  async moveSyncItemToFailed(item: SyncQueueItem, error: string, status?: number): Promise<void> {
+    await db.transaction('rw', db.syncQueue, db.syncFailed, async () => {
+      const { id, ...rest } = item
+      await db.syncFailed.add({ ...rest, lastError: error, status, failedAt: Date.now() } as FailedSyncItem)
+      if (id !== undefined) await db.syncQueue.delete(id)
+    })
+  },
+
+  /**
+   * Items the server permanently rejected
+   */
+  async getFailedSyncItems(): Promise<FailedSyncItem[]> {
+    try {
+      return await db.syncFailed.orderBy('failedAt').toArray()
+    } catch (error) {
+      console.error('IndexedDB getFailedSyncItems error:', error)
+      return []
     }
   },
 
@@ -238,6 +277,7 @@ export const indexedDbService = {
       await Promise.all([
         db.users.clear(),
         db.syncQueue.clear(),
+        db.syncFailed.clear(),
         db.metadata.clear()
       ])
     } catch (error) {

@@ -15,6 +15,7 @@ export const TOKENS = {
 
   // Data Layer - Repositories
   UserRepository: Symbol.for('UserRepository'),
+  SyncQueueDrainer: Symbol.for('SyncQueueDrainer'),
 
   // Data Layer - Mappers
   UserMapper: Symbol.for('UserMapper'),

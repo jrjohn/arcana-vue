@@ -12,7 +12,8 @@ import 'bootstrap/scss/bootstrap.scss'
 import '@/styles/main.scss'
 
 // Import DI container to ensure services are registered
-import '@/core/di'
+import { container, TOKENS } from '@/core/di'
+import type { ISyncQueueDrainer } from '@/repository/sync-queue-drainer'
 
 const app = createApp(App)
 
@@ -22,3 +23,6 @@ app.use(i18nPlugin)
 app.use(errorBoundaryPlugin)
 
 app.mount('#app')
+
+// Offline-first: replay writes queued while offline — now, on `online`, and on an interval
+container.get<ISyncQueueDrainer>(TOKENS.SyncQueueDrainer).start()

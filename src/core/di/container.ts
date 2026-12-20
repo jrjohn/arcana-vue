@@ -22,6 +22,8 @@ import { userValidator } from '@/domain/validators/user.validator'
 // Import new DAO and Repository layer
 import { UserDaoImpl } from '@/dao/impl/user.dao.impl'
 import { UserRepositoryImpl } from '@/repository/impl/user.repository.impl'
+import { SyncQueueDrainerImpl } from '@/repository/impl/sync-queue-drainer.impl'
+import { syncDrainerConfigFromEnv, type ISyncQueueDrainer } from '@/repository/sync-queue-drainer'
 
 // Import interfaces
 import type {
@@ -63,6 +65,9 @@ function createContainer(): Container {
   // access to IUserDao, keeping all HTTP concerns in the DAO layer.
   const userRepositoryImpl = new UserRepositoryImpl(userDao)
   container.bind<IUserRepository>(TOKENS.UserRepository).toConstantValue(userRepositoryImpl)
+  // Offline-first: replays the sync queue through the same DAO; started from main.ts
+  const syncDrainer = new SyncQueueDrainerImpl(userDao, indexedDbService, networkStatus, syncDrainerConfigFromEnv(import.meta.env))
+  container.bind<ISyncQueueDrainer>(TOKENS.SyncQueueDrainer).toConstantValue(syncDrainer)
   container.bind<IUserMapper>(TOKENS.UserMapper).toConstantValue(userMapper)
 
   // Bind Domain Layer - Services
@@ -124,6 +129,8 @@ export function resetContainer(): void {
   const freshUserDao = new UserDaoImpl(apiService)
   container.bind<IUserDao>(TOKENS.UserDao).toConstantValue(freshUserDao)
   container.bind<IUserRepository>(TOKENS.UserRepository).toConstantValue(new UserRepositoryImpl(freshUserDao))
+  const freshSyncDrainer = new SyncQueueDrainerImpl(freshUserDao, indexedDbService, networkStatus, syncDrainerConfigFromEnv(import.meta.env))
+  container.bind<ISyncQueueDrainer>(TOKENS.SyncQueueDrainer).toConstantValue(freshSyncDrainer)
 
   container.bind<IUserMapper>(TOKENS.UserMapper).toConstantValue(userMapper)
   container.bind<IUserService>(TOKENS.UserService).toConstantValue(userService)
