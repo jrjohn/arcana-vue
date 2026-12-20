@@ -166,6 +166,59 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
     expect(http.calls).toEqual(['POST /users', 'PUT /users/2'])
   })
 
+  it('the periodic timer drains without any online event, and stop() ends it', async () => {
+    await repo.createUser({ name: 'A', job: 'dev' })
+    ;(navigator as { onLine: boolean }).onLine = true
+    globalThis.dispatchEvent(new Event('online'))
+    const timed = new SyncQueueDrainerImpl(new UserDaoImpl(http.api), indexedDbService, networkStatus, { ...cfg, intervalMs: 50 })
+    http.setFail(() => networkError()) // start()'s own drain fails and is retried only by the timer
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    timed.start()
+    timed.start() // idempotent: no second timer / listener
+    await vi.waitFor(async () => expect((await indexedDbService.getPendingSyncItems())[0].retryCount).toBe(1))
+    http.setFail(() => undefined)
+    // the backoff is computed with Date.now in this instance, so give it a moment past 1 s
+    await vi.waitFor(async () => expect(await indexedDbService.getPendingSyncItems()).toEqual([]), { timeout: 3000 })
+    expect(http.calls.filter((c) => c === 'POST /users')).toHaveLength(2)
+    timed.stop()
+    vi.restoreAllMocks()
+  })
+
+  it('backoff delay is capped at backoffMaxMs', async () => {
+    const capped = new SyncQueueDrainerImpl(new UserDaoImpl(http.api), indexedDbService, networkStatus, { ...cfg, backoffMaxMs: 3000 }, () => clock)
+    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    setOnline(true)
+    http.setFail(() => httpError(500))
+    const delays: number[] = []
+    for (let i = 0; i < 4; i++) {
+      await capped.drain()
+      const [item] = await indexedDbService.getPendingSyncItems()
+      delays.push(item.nextAttemptAt! - clock)
+      clock = item.nextAttemptAt!
+    }
+    expect(delays).toEqual([1000, 2000, 3000, 3000])
+  })
+
+  it('408 and 429 are treated as temporary, not permanent', async () => {
+    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    setOnline(true)
+    for (const status of [408, 429]) {
+      http.setFail(() => httpError(status))
+      expect(await drainer.drain()).toMatchObject({ retried: 1, failed: 0 })
+      clock += 100_000
+    }
+    expect(await indexedDbService.getFailedSyncItems()).toEqual([])
+    expect(await indexedDbService.getPendingSyncItems()).toHaveLength(1)
+  })
+
+  it('a non-Error rejection is recorded as its string form', async () => {
+    await repo.deleteUser(5)
+    setOnline(true)
+    http.setFail(() => 'boom')
+    await drainer.drain()
+    expect((await indexedDbService.getPendingSyncItems())[0].lastError).toBe('boom')
+  })
+
   it('disabled config never starts', async () => {
     const off = new SyncQueueDrainerImpl(new UserDaoImpl(http.api), indexedDbService, networkStatus, { ...cfg, enabled: false })
     await repo.createUser({ name: 'A', job: 'dev' })
