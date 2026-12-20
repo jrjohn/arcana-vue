@@ -5,6 +5,16 @@ import type { User, CreateUserInput, UpdateUserInput } from '@/domain/entities/u
 
 describe('User Mapper', () => {
   describe('toEntity', () => {
+    it('drops a dangerous avatar URL coming from the server (URL validation)', () => {
+      const base = { id: 9, email: 'x@y.z', first_name: 'X', last_name: 'Y' }
+      expect(userMapper.toEntity({ ...base, avatar: 'javascript:alert(1)' }).avatar).toBe('')
+      expect(userMapper.toEntity({ ...base, avatar: 'data:text/html,<script>1</script>' }).avatar).toBe('')
+      expect(userMapper.toEntity({ ...base, avatar: 'ftp://evil/x.png' }).avatar).toBe('')
+      // control: a normal https avatar is kept unchanged
+      expect(userMapper.toEntity({ ...base, avatar: 'https://reqres.in/img/faces/1-image.jpg' }).avatar)
+        .toBe('https://reqres.in/img/faces/1-image.jpg')
+    })
+
     it('should map UserDto to User entity', () => {
       const dto: UserDto = {
         id: 1,

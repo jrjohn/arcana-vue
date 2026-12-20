@@ -40,14 +40,14 @@ Enterprise-grade Vue 3 application implementing Clean Architecture with MVVM + I
 | **Layer Separation** | 10/10 | Clean 3-layer architecture (Presentation → Domain → Data) |
 | **MVVM Pattern** | 10/10 | Sophisticated I/O/E pattern with models, outputs, inputs, effects |
 | **Caching Strategy** | 10/10 | 4-layer progressive cache (Memory → LRU → IndexedDB → API) |
-| **Security** | 8/10 | XSS prevention + input sanitization on the user form; SQL-injection / path-traversal / URL helpers are Experimental (not used by any screen) |
+| **Security** | 8/10 | XSS prevention + input sanitization on the user form; avatar URLs from the API are scheme-validated before rendering |
 | **Type Safety** | 10/10 | Strict TypeScript with decorators and path aliases |
 | **Navigation** | 10/10 | Type-safe NavGraph pattern with compile-time checks |
 | **DI Container** | 7/10 | InversifyJS container binds every service (tested); Experimental: screens still import service singletons directly, `useInject` has no callers |
 | **Error Handling** | 10/10 | Global boundaries + structured error types |
 | **Testing** | 10/10 | Vitest suite + CI-enforced coverage thresholds (see Test Coverage) |
 | **i18n** | 10/10 | 6 languages with interpolation support |
-| **Offline-First** | 6/10 | Offline reads from IndexedDB; offline writes are queued — Experimental: nothing drains the sync queue yet, so queued changes are never sent |
+| **Offline-First** | 8/10 | Offline reads from IndexedDB; offline writes are queued and replayed in order when the connection returns (retry with backoff, 4xx to a failed area) |
 
 | **Overall** | **8.8/10** | Self-assessed; partial items marked Experimental above |
 
@@ -366,10 +366,10 @@ tests/
 | Feature | Implementation |
 |---------|---------------|
 | XSS Prevention | HTML entity encoding, dangerous pattern removal |
-| SQL Injection | Experimental: `containsSqlInjection()` helper exists and is unit-tested, but no form or request uses it |
-| Path Traversal | Experimental: `sanitizeFilename()` helper exists and is unit-tested; the app has no file input that uses it |
-| URL Validation | Experimental: `sanitizeUrl()` (http, https, mailto, tel whitelist) is unit-tested but not used when rendering links |
+| URL Validation | `sanitizeUrl()` (http, https, mailto, tel, relative) applied to every avatar URL the API returns before it reaches `<img :src>` (`userMapper.toEntity`) |
 | Input Sanitization | Control character removal, whitespace normalization |
+
+SQL-injection and path-traversal protection are not listed: a browser front end builds no SQL and touches no file paths — those checks belong on the server. (`sanitizationService` still ships `containsSqlInjection()` / `sanitizeFilename()` helpers, but nothing in the app uses them.)
 
 ## Internationalization
 
@@ -418,19 +418,15 @@ interface AppError {
 
 ## Offline-First
 
-> **Experimental:** reads fall back to IndexedDB when offline, and create/update/delete are written to a sync queue while offline. Nothing reads that queue back yet (`getPendingSyncItems()` has no caller), so queued changes are **not** sent when the connection returns.
+Reads fall back to IndexedDB when offline. Create/update/delete made while offline go into an IndexedDB sync queue (`UserRepositoryImpl`), and `SyncQueueDrainerImpl` (`src/repository/impl/sync-queue-drainer.impl.ts`, started from `src/main.ts`) replays it:
 
-```typescript
-// Network-aware operations
-if (!networkStatus.isOnline.value) {
-  // Queue for sync when online
-  await indexedDbService.addToSyncQueue({
-    type: 'create',
-    entityType: 'user',
-    payload: userData
-  })
-}
-```
+- **When:** at app start, on the browser `online` event, and every `VITE_SYNC_DRAIN_INTERVAL_MS` (default 30 s; `0` = no timer).
+- **Order:** oldest first. On a temporary failure the drain stops there, so a later write never overtakes an earlier one.
+- **Success** → item removed from the queue.
+- **Temporary failure** (network error, 5xx, 408, 429) → item kept, retried after exponential backoff (`VITE_SYNC_BACKOFF_BASE_MS` default 2 s, doubling, capped at `VITE_SYNC_BACKOFF_MAX_MS` default 5 min).
+- **Permanent failure** (other 4xx) → moved to the `syncFailed` table (`indexedDbService.getFailedSyncItems()`), logged with `console.error`, and a `sync:failed` window event is dispatched; it is never retried. (No screen listens for `sync:failed` yet — hook a toast to it if you need one.)
+- **No double sends:** concurrent drains (e.g. `online` firing while the timer runs) share one run.
+- **Off switch:** `VITE_SYNC_DRAIN_ENABLED=false` (build-time Vite env).
 
 ## License
 

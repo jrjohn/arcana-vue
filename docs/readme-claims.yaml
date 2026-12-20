@@ -20,18 +20,14 @@ claims:
     tests:
       - tests/domain/services/sanitization.service.spec.ts
       - tests/presentation/view-models/user-form.view-model.spec.ts
-  - id: sql-injection
-    readme: "SQL Injection | Experimental"
-    status: experimental
-    tests: []
-  - id: path-traversal
-    readme: "Path Traversal | Experimental"
-    status: experimental
-    tests: []
   - id: url-validation
-    readme: "URL Validation | Experimental"
-    status: experimental
-    tests: []
+    readme: "URL Validation"
+    wired:
+      - symbol: sanitizationService
+        from: src/data/mappers/user.mapper.ts
+    tests:
+      - tests/data/mappers/user.mapper.spec.ts
+      - tests/domain/services/sanitization.service.spec.ts
 
   # --- Architecture Evaluation table / pattern sections ---
   - id: layers
@@ -89,9 +85,15 @@ claims:
     tests:
       - tests/domain/services/i18n.service.spec.ts
   - id: offline-first
-    readme: "nothing drains the sync queue yet"
-    status: experimental
-    tests: []
+    readme: "replayed in order when the connection returns"
+    wired:
+      - symbol: SyncQueueDrainerImpl
+        from: src/core/di/container.ts
+      - symbol: ISyncQueueDrainer
+        from: src/main.ts
+    tests:
+      - tests/repository/sync-queue-drainer.spec.ts
+      - tests/main.spec.ts
 non_features:
   - readme: "CI-enforced coverage thresholds"
     reason: 建置設定，不是程式功能；由 CI 的 `npx vitest run --coverage`（vitest.config.ts thresholds）每次強制
