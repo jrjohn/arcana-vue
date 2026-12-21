@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2](https://github.com/jrjohn/arcana-vue/compare/v1.5.1...v1.5.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.6 ([#312](https://github.com/jrjohn/arcana-vue/issues/312)) ([9252159](https://github.com/jrjohn/arcana-vue/commit/925215971b79f41df5f6751c075ce5f877d34014))
+* **deps:** update dependency vite to v8.4.5 ([#313](https://github.com/jrjohn/arcana-vue/issues/313)) ([8436fbd](https://github.com/jrjohn/arcana-vue/commit/8436fbdb932e864aa0eed925fd01bf7c2cb272ce))
+
 ## [1.5.1](https://github.com/jrjohn/arcana-vue/compare/v1.5.0...v1.5.1) (2026-12-21)
 
 
