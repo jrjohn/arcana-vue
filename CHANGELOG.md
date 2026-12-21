@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.1](https://github.com/jrjohn/arcana-vue/compare/v1.5.0...v1.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency typescript to ~7.1.0 ([#309](https://github.com/jrjohn/arcana-vue/issues/309)) ([befc6dc](https://github.com/jrjohn/arcana-vue/commit/befc6dc6fa3c78058c11b5265132014c2e8c6069))
+* **deps:** update dependency vue-tsc to v3.4.4 ([#308](https://github.com/jrjohn/arcana-vue/issues/308)) ([08207b3](https://github.com/jrjohn/arcana-vue/commit/08207b365a654a39d3874e909009d65984c797e5))
+
 ## [1.5.0](https://github.com/jrjohn/arcana-vue/compare/v1.4.30...v1.5.0) (2026-12-20)
 
 
