@@ -2,9 +2,9 @@
 # Arcana Vue
 
 [![Architecture Rating](.github/badges/architecture-rating-8-8-10-green.svg)](#architecture-evaluation)
-![Vue](.github/badges/vue-3-5-47-42b883-e938dafe.svg)
-![TypeScript](.github/badges/typescript-7-0-2-blue-041bcf96.svg)
-![Vite](.github/badges/vite-8-4-1-646cff-96c86ad6.svg)
+![Vue](.github/badges/vue-3-5-48-42b883-3d2aeebb.svg)
+![TypeScript](.github/badges/typescript-7-1-2-blue-89a82e8a.svg)
+![Vite](.github/badges/vite-8-4-5-646cff-ef3c9147.svg)
 
 <!-- agent-managed badges START -->
 <p align="center">
