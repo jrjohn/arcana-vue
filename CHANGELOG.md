@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.4](https://github.com/jrjohn/arcana-vue/compare/v1.5.3...v1.5.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency axios to v1.23.0 ([#318](https://github.com/jrjohn/arcana-vue/issues/318)) ([012860f](https://github.com/jrjohn/arcana-vue/commit/012860f015f3911537a3712f480276f4c9a5aa8f))
+
 ## [1.5.3](https://github.com/jrjohn/arcana-vue/compare/v1.5.2...v1.5.3) (2026-12-22)
 
 
