@@ -18,9 +18,8 @@ import {
   createLoadingState,
   createDialogState
 } from './base.view-model'
-import { userService } from '@/domain/services/user.service'
+import { useSanitizationService, useUserService } from '@/core/di/decorators'
 import { useI18n } from '@/domain/services/i18n.service'
-import { sanitizationService } from '@/domain/services/sanitization.service'
 import type { User } from '@/domain/entities/user.entity'
 
 // ============================================================================
@@ -74,6 +73,10 @@ export interface UserDetailInputs {
 
 export function useUserDetailViewModel() {
   const { t } = useI18n()
+
+  // Resolved through the DI container, so a rebound service is the one this screen uses
+  const userService = useUserService()
+  const sanitizationService = useSanitizationService()
 
   // ---------------------------------------------------------------------------
   // STATE

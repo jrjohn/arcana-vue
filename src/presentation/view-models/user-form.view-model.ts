@@ -18,10 +18,8 @@ import {
   createEffectEmitter,
   createLoadingState
 } from './base.view-model'
-import { userService } from '@/domain/services/user.service'
-import { userValidator } from '@/domain/validators/user.validator'
+import { useSanitizationService, useUserService, useUserValidator } from '@/core/di/decorators'
 import { useI18n } from '@/domain/services/i18n.service'
-import { sanitizationService } from '@/domain/services/sanitization.service'
 import type { User } from '@/domain/entities/user.entity'
 
 // ============================================================================
@@ -110,6 +108,11 @@ export interface UserFormInputs {
 
 export function useUserFormViewModel() {
   const { t } = useI18n()
+
+  // Resolved through the DI container, so a rebound service is the one this screen uses
+  const userService = useUserService()
+  const userValidator = useUserValidator()
+  const sanitizationService = useSanitizationService()
 
   // ---------------------------------------------------------------------------
   // VALIDATION FUNCTIONS

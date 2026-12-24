@@ -23,7 +23,7 @@ claims:
   - id: url-validation
     readme: "URL Validation"
     wired:
-      - symbol: sanitizationService
+      - symbol: sanitizeUrl
         from: src/data/mappers/user.mapper.ts
     tests:
       - tests/data/mappers/user.mapper.spec.ts
@@ -48,7 +48,9 @@ claims:
     readme: "4-layer progressive cache"
     wired:
       - symbol: indexedDbService
-        from: src/repository/impl/user.repository.impl.ts
+        from: src/core/di/container.ts
+      - symbol: UserRepositoryImpl
+        from: src/core/di/container.ts
       - lruCache
       - memoryCache
     tests:
@@ -64,10 +66,22 @@ claims:
     tests:
       - tests/router/index.spec.ts
   - id: di-container
-    readme: "InversifyJS container binds every service (tested); Experimental"
-    status: experimental
+    readme: "InversifyJS container supplies every service the screens and view-models use"
+    wired:
+      - symbol: useUserService
+        from: src/presentation/view-models/home.view-model.ts
+      - symbol: useUserService
+        from: src/presentation/view-models/user-list.view-model.ts
+      - symbol: useUserService
+        from: src/presentation/view-models/user-detail.view-model.ts
+      - symbol: useUserService
+        from: src/presentation/view-models/user-form.view-model.ts
+      - symbol: TOKENS
+        from: src/main.ts
     tests:
       - tests/core/di/container.spec.ts
+      - tests/core/di/screens-use-container.spec.ts
+      - tests/core/di/no-direct-service-import.spec.ts
   - id: error-boundary
     readme: "Global boundaries + structured error types"
     wired:

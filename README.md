@@ -43,13 +43,13 @@ Enterprise-grade Vue 3 application implementing Clean Architecture with MVVM + I
 | **Security** | 8/10 | XSS prevention + input sanitization on the user form; avatar URLs from the API are scheme-validated before rendering |
 | **Type Safety** | 10/10 | Strict TypeScript with decorators and path aliases |
 | **Navigation** | 10/10 | Type-safe NavGraph pattern with compile-time checks |
-| **DI Container** | 7/10 | InversifyJS container binds every service (tested); Experimental: screens still import service singletons directly, `useInject` has no callers |
+| **DI Container** | 7/10 | InversifyJS container supplies every service the screens and view-models use, so a rebound service reaches the screen (tested); i18n stays a plain composable (`useI18n()`), outside the container |
 | **Error Handling** | 10/10 | Global boundaries + structured error types |
 | **Testing** | 10/10 | Vitest suite + CI-enforced coverage thresholds (see Test Coverage) |
 | **i18n** | 10/10 | 6 languages with interpolation support |
 | **Offline-First** | 8/10 | Offline reads from IndexedDB; offline writes are queued and replayed in order when the connection returns (retry with backoff, 4xx to a failed area) |
 
-| **Overall** | **8.8/10** | Self-assessed; partial items marked Experimental above |
+| **Overall** | **8.8/10** | Self-assessed; limits are stated per row above |
 
 ## Tech Stack
 
@@ -129,6 +129,7 @@ src/
 │   │       └── ErrorFallback.vue
 │   └── view-models/
 │       ├── base.view-model.ts     # I/O/E helpers
+│       ├── home.view-model.ts
 │       ├── user-list.view-model.ts
 │       ├── user-detail.view-model.ts
 │       └── user-form.view-model.ts
@@ -232,11 +233,15 @@ navGraph.error.to404()             // → /error/404
 
 ### Dependency Injection (InversifyJS)
 
-> **Experimental:** the container (`src/core/di/container.ts`) registers every service and is covered by `tests/core/di/container.spec.ts`, but screens and view-models currently import the service singletons directly; the `useInject` API below is available but not yet used by the app.
+`src/core/di/container.ts` is the only file that imports the service instances. Everything else — view-models, services, the mapper and validator, `main.ts` — resolves them from the container, and `tests/core/di/no-direct-service-import.spec.ts` fails if a file imports one directly.
+
+- **One instance:** stateful services (caches, IndexedDB, network status, user service, sync drainer) are singletons. The user DAO and repository hold no state and are built on each resolve, so rebinding the API service or a cache takes effect at once.
+- **When a replacement applies:** view-models resolve their services when they are created — replace a service before mounting the screen. The sync drainer keeps the dependencies it was created with.
+- **Not in the container:** translations (`useI18n()`) and the auth token helper inside the API interceptors.
 
 ```typescript
 // Inject services in ViewModels/composables
-import { useInject, TOKENS } from '@/core/di'
+import { useInject, TOKENS, type IUserService } from '@/core/di'
 
 const userService = useInject<IUserService>(TOKENS.UserService)
 
@@ -248,10 +253,12 @@ const userService = useUserService()
 
 **Testing with mocks:**
 ```typescript
-import { createMockInjector, TOKENS } from '@/core/di'
+import { createMockInjector, removeMockInjector, TOKENS } from '@/core/di'
 
 const mockUserService = { getUsers: vi.fn() }
 createMockInjector(TOKENS.UserService, mockUserService)
+mount(HomePage)                          // calls mockUserService.getUsers
+removeMockInjector(TOKENS.UserService)   // puts the original back
 ```
 
 ## Getting Started
@@ -309,21 +316,21 @@ Strict mode enabled with decorator support:
 ### Path Aliases
 
 ```typescript
-import { userService } from '@/domain/services/user.service'
-import { UserListPage } from '@/presentation/features/users/UserListPage.vue'
-import { apiService } from '@/data/api/api.service'
+import { useUserService } from '@/core/di/decorators'
+import UserListPage from '@/presentation/features/users/UserListPage.vue'
+import type { User } from '@/domain/entities/user.entity'
 ```
 
 ### Test Coverage
 
-**Measured 2026-12-10 (795 tests, vitest 4 / v8 provider, `npx vitest run --coverage`):**
+**Measured 2026-12-24 (853 tests, vitest 5 / v8 provider, `npx vitest run --coverage`):**
 
 | Metric | Actual | Threshold (CI-enforced) |
 |--------|--------|-----------|
-| Statements | 89.31% | 88% |
-| Branches | 82.63% | 80% |
-| Functions | 85.60% | 84% |
-| Lines | 89.81% | 88% |
+| Statements | 90.92% | 88% |
+| Branches | 83.09% | 80% |
+| Functions | 89.10% | 84% |
+| Lines | 91.35% | 88% |
 
 ```javascript
 // vitest.config.ts
@@ -340,7 +347,7 @@ coverage: {
 **Test Structure:**
 ```
 tests/
-├── core/di/                   # DI container binding tests
+├── core/                      # DI container, screens-use-container and import guard, error plugin
 ├── data/
 │   ├── api/                    # API service tests
 │   ├── cache/                  # Cache layer tests

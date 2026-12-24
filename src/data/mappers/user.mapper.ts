@@ -7,7 +7,7 @@ import type {
   UpdateUserRequestDto,
   UpdateUserResponseDto
 } from '@/data/dtos/user.dto'
-import { sanitizationService } from '@/domain/services/sanitization.service'
+import { useSanitizationService } from '@/core/di/decorators'
 
 /**
  * User mapper - Converts between DTOs and Domain entities
@@ -24,7 +24,7 @@ export const userMapper = {
       firstName: dto.first_name,
       lastName: dto.last_name,
       // Server data ends up in <img :src>: drop javascript:/vbscript:/data: and unknown schemes
-      avatar: sanitizationService.sanitizeUrl(dto.avatar)
+      avatar: useSanitizationService().sanitizeUrl(dto.avatar)
     }
   },
 

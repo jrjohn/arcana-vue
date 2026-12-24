@@ -1,25 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createMockInjector, TOKENS } from '@/core/di'
 import { useUserService, userService } from '@/domain/services/user.service'
 import type { UserListResult, User } from '@/domain/entities/user.entity'
 
 // The service resolves its repository lazily via useUserRepository() from the
-// DI container, so mock that resolver rather than the (interface-only) module.
-const { userRepository } = vi.hoisted(() => ({
-  userRepository: {
-    getUsers: vi.fn(),
-    getUserById: vi.fn(),
-    createUser: vi.fn(),
-    updateUser: vi.fn(),
-    deleteUser: vi.fn(),
-    prefetchUsers: vi.fn(),
-    invalidateListCache: vi.fn(),
-    clearAllCaches: vi.fn()
-  }
-}))
-
-vi.mock('@/core/di/decorators', () => ({
-  useUserRepository: () => userRepository
-}))
+// DI container, so rebind it there.
+const userRepository = {
+  getUsers: vi.fn(),
+  getUserById: vi.fn(),
+  createUser: vi.fn(),
+  updateUser: vi.fn(),
+  deleteUser: vi.fn(),
+  prefetchUsers: vi.fn(),
+  invalidateListCache: vi.fn(),
+  clearAllCaches: vi.fn()
+}
 
 describe('User Service', () => {
   const mockUsers: User[] = [
@@ -37,6 +32,7 @@ describe('User Service', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    createMockInjector(TOKENS.UserRepository, userRepository)
   })
 
   describe('getUsers', () => {

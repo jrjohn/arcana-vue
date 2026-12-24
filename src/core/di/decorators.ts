@@ -3,7 +3,7 @@
  * Helpers for using DI container with Vue components and composables
  */
 
-import { container } from './container'
+import { container, overrideService, restoreService } from './container'
 import { TOKENS } from './tokens'
 import type {
   IApiService,
@@ -44,58 +44,58 @@ export function useInject<T>(token: symbol): T {
  */
 
 export function useApiService(): IApiService {
-  return container.get<IApiService>(TOKENS.ApiService)
+  return useInject<IApiService>(TOKENS.ApiService)
 }
 
 export function useMemoryCache(): ICacheManager {
-  return container.get<ICacheManager>(TOKENS.MemoryCache)
+  return useInject<ICacheManager>(TOKENS.MemoryCache)
 }
 
 export function useLruCache(): ILruCacheManager {
-  return container.get<ILruCacheManager>(TOKENS.LruCache)
+  return useInject<ILruCacheManager>(TOKENS.LruCache)
 }
 
 export function useIndexedDb(): IIndexedDbService {
-  return container.get<IIndexedDbService>(TOKENS.IndexedDbService)
+  return useInject<IIndexedDbService>(TOKENS.IndexedDbService)
 }
 
 export function useUserDao(): IUserDao {
-  return container.get<IUserDao>(TOKENS.UserDao)
+  return useInject<IUserDao>(TOKENS.UserDao)
 }
 
 export function useUserRepository(): IUserRepository {
-  return container.get<IUserRepository>(TOKENS.UserRepository)
+  return useInject<IUserRepository>(TOKENS.UserRepository)
 }
 
 export function useUserMapper(): IUserMapper {
-  return container.get<IUserMapper>(TOKENS.UserMapper)
+  return useInject<IUserMapper>(TOKENS.UserMapper)
 }
 
 export function useUserService(): IUserService {
-  return container.get<IUserService>(TOKENS.UserService)
+  return useInject<IUserService>(TOKENS.UserService)
 }
 
 export function useErrorHandler(): IErrorHandler {
-  return container.get<IErrorHandler>(TOKENS.ErrorHandler)
+  return useInject<IErrorHandler>(TOKENS.ErrorHandler)
 }
 
 export function useSanitizationService(): ISanitizationService {
-  return container.get<ISanitizationService>(TOKENS.SanitizationService)
+  return useInject<ISanitizationService>(TOKENS.SanitizationService)
 }
 
 export function useNetworkStatus(): INetworkStatus {
-  return container.get<INetworkStatus>(TOKENS.NetworkStatus)
+  return useInject<INetworkStatus>(TOKENS.NetworkStatus)
 }
 
 export function useUserValidator(): IUserValidator {
-  return container.get<IUserValidator>(TOKENS.UserValidator)
+  return useInject<IUserValidator>(TOKENS.UserValidator)
 }
 
 // @new-feature:composables — tools/new-feature.sh inserts use<Name>Dao/Repository/Service above this line
 
 /**
- * Create a mock injector for testing
- * Allows replacing services with mocks in tests
+ * Replace a service, e.g. with a mock in a test
+ * Do this before mounting the screen: view-models resolve their services when created.
  *
  * @example
  * ```typescript
@@ -104,11 +104,7 @@ export function useUserValidator(): IUserValidator {
  * ```
  */
 export function createMockInjector<T>(token: symbol, mock: T): void {
-  if (container.isBound(token)) {
-    container.rebindSync<T>(token).toConstantValue(mock)
-  } else {
-    container.bind<T>(token).toConstantValue(mock)
-  }
+  overrideService(token, mock)
 }
 
 /**
@@ -116,7 +112,5 @@ export function createMockInjector<T>(token: symbol, mock: T): void {
  * Call this in test cleanup
  */
 export function removeMockInjector(token: symbol): void {
-  if (container.isBound(token)) {
-    container.unbind(token)
-  }
+  restoreService(token)
 }

@@ -20,8 +20,7 @@ export default defineConfig({
         'src/router/**/*.ts',
         'src/repository/**/*.ts',
         'src/dao/**/*.ts',
-        'src/core/di/container.ts',
-        'src/core/di/tokens.ts',
+        'src/core/**/*.ts',
         'src/main.ts'
       ],
       exclude: [

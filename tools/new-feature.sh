@@ -42,7 +42,6 @@ ANCHORS=(
   "src/core/di/types.ts|@new-feature:types"
   "src/core/di/container.ts|@new-feature:imports"
   "src/core/di/container.ts|@new-feature:bind"
-  "src/core/di/container.ts|@new-feature:rebind"
   "src/core/di/decorators.ts|@new-feature:imports"
   "src/core/di/decorators.ts|@new-feature:composables"
   "src/core/di/index.ts|@new-feature:exports"
@@ -282,9 +281,8 @@ export type { I${N}Repository } from '@/data/repositories/$k.repository'
 EOF
 
 w "src/repository/impl/$k.repository.impl.ts" <<EOF
-import { memoryCache } from '@/data/cache/memory-cache.service'
-import { lruCache } from '@/data/cache/lru-cache.service'
 import { ${c}Mapper } from '@/data/mappers/$k.mapper'
+import type { ICacheManager, ILruCacheManager } from '@/core/di/types'
 import type { ${N}, ${N}ListResult, Create${N}Input } from '@/domain/entities/$k.entity'
 import type { I${N}Repository } from '@/data/repositories/$k.repository'
 import type { I${N}Dao } from '@/dao/$k.dao'
@@ -300,35 +298,39 @@ const CACHE_KEYS = {
  * add one to src/data/cache/indexed-db.service.ts if the feature must work offline.)
  */
 export class ${N}RepositoryImpl implements I${N}Repository {
-  constructor(private readonly dao: I${N}Dao) {}
+  constructor(
+    private readonly dao: I${N}Dao,
+    private readonly memoryCache: ICacheManager,
+    private readonly lruCache: ILruCacheManager
+  ) {}
 
   async get${P}(page: number = 1): Promise<${N}ListResult> {
     const key = CACHE_KEYS.list(page)
-    const mem = memoryCache.general.get(key) as ${N}ListResult | undefined
+    const mem = this.memoryCache.general.get(key) as ${N}ListResult | undefined
     if (mem) return mem
-    const lru = lruCache.general.get(key) as ${N}ListResult | undefined
+    const lru = this.lruCache.general.get(key) as ${N}ListResult | undefined
     if (lru) {
-      memoryCache.general.set(key, lru)
+      this.memoryCache.general.set(key, lru)
       return lru
     }
     const result = ${c}Mapper.toListResult(await this.dao.fetch${P}(page))
-    memoryCache.general.set(key, result)
-    lruCache.general.set(key, result)
+    this.memoryCache.general.set(key, result)
+    this.lruCache.general.set(key, result)
     return result
   }
 
   async get${N}ById(id: number): Promise<${N}> {
     const key = CACHE_KEYS.item(id)
-    const mem = memoryCache.general.get(key) as ${N} | undefined
+    const mem = this.memoryCache.general.get(key) as ${N} | undefined
     if (mem) return mem
-    const lru = lruCache.general.get(key) as ${N} | undefined
+    const lru = this.lruCache.general.get(key) as ${N} | undefined
     if (lru) {
-      memoryCache.general.set(key, lru)
+      this.memoryCache.general.set(key, lru)
       return lru
     }
     const entity = ${c}Mapper.toEntity((await this.dao.fetch${N}ById(id)).data)
-    memoryCache.general.set(key, entity)
-    lruCache.general.set(key, entity)
+    this.memoryCache.general.set(key, entity)
+    this.lruCache.general.set(key, entity)
     return entity
   }
 
@@ -340,16 +342,16 @@ export class ${N}RepositoryImpl implements I${N}Repository {
 
   async delete${N}(id: number): Promise<void> {
     await this.dao.delete${N}(id)
-    memoryCache.general.delete(CACHE_KEYS.item(id))
-    lruCache.general.delete(CACHE_KEYS.item(id))
+    this.memoryCache.general.delete(CACHE_KEYS.item(id))
+    this.lruCache.general.delete(CACHE_KEYS.item(id))
     this.invalidateListCache()
   }
 
   invalidateListCache(): void {
-    for (const key of memoryCache.general.keys()) {
-      if (key.startsWith('${kp}:list:')) memoryCache.general.delete(key)
+    for (const key of this.memoryCache.general.keys()) {
+      if (key.startsWith('${kp}:list:')) this.memoryCache.general.delete(key)
     }
-    lruCache.general.deletePattern(/^${kp}:list:/)
+    this.lruCache.general.deletePattern(/^${kp}:list:/)
   }
 }
 EOF
@@ -410,7 +412,7 @@ import {
   createEffectEmitter,
   createLoadingState
 } from './base.view-model'
-import { ${c}Service } from '@/domain/services/$k.service'
+import { use${N}Service } from '@/core/di/decorators'
 import type { ${N} } from '@/domain/entities/$k.entity'
 
 export type ${N}ListEffect =
@@ -436,6 +438,8 @@ export interface ${N}ListInputs {
 }
 
 export function use${N}ListViewModel() {
+  // Resolved through the DI container, so a rebound service is the one this screen uses
+  const ${c}Service = use${N}Service()
   const items = createState<${N}[]>([])
   const newName = createState('')
   const loading = createLoadingState()
@@ -646,7 +650,7 @@ describe('${N}RepositoryImpl', () => {
       create${N}: vi.fn().mockResolvedValue({ data: { ...dto, id: 2 } }),
       delete${N}: vi.fn().mockResolvedValue(undefined)
     }
-    repo = new ${N}RepositoryImpl(dao)
+    repo = new ${N}RepositoryImpl(dao, memoryCache, lruCache)
   })
 
   it('fetches a page once, then serves it from the memory cache', async () => {
@@ -923,29 +927,27 @@ import { ${N}RepositoryImpl } from '@/repository/impl/$k.repository.impl'
 import { ${c}Service } from '@/domain/services/$k.service'
 import type { I${N}Dao, I${N}Repository, I${N}Service } from './types'"
 
-insert src/core/di/container.ts '@new-feature:bind' "  // ${N}: DAO -> repository -> service
-  const ${c}Dao = new ${N}DaoImpl(apiService)
-  container.bind<I${N}Dao>(TOKENS.${N}Dao).toConstantValue(${c}Dao)
-  container.bind<I${N}Repository>(TOKENS.${N}Repository).toConstantValue(new ${N}RepositoryImpl(${c}Dao))
-  container.bind<I${N}Service>(TOKENS.${N}Service).toConstantValue(${c}Service)"
-
-insert src/core/di/container.ts '@new-feature:rebind' "  const fresh${N}Dao = new ${N}DaoImpl(apiService)
-  container.bind<I${N}Dao>(TOKENS.${N}Dao).toConstantValue(fresh${N}Dao)
-  container.bind<I${N}Repository>(TOKENS.${N}Repository).toConstantValue(new ${N}RepositoryImpl(fresh${N}Dao))
-  container.bind<I${N}Service>(TOKENS.${N}Service).toConstantValue(${c}Service)"
+insert src/core/di/container.ts '@new-feature:bind' "// ${N}: DAO -> repository -> service
+stateless<I${N}Dao>(TOKENS.${N}Dao, (c) => new ${N}DaoImpl(c.get<IApiService>(TOKENS.ApiService)))
+stateless<I${N}Repository>(TOKENS.${N}Repository, (c) => new ${N}RepositoryImpl(
+  c.get<I${N}Dao>(TOKENS.${N}Dao),
+  c.get<ICacheManager>(TOKENS.MemoryCache),
+  c.get<ILruCacheManager>(TOKENS.LruCache)
+))
+singleton<I${N}Service>(TOKENS.${N}Service, () => ${c}Service)"
 
 insert src/core/di/decorators.ts '@new-feature:imports' "import type { I${N}Dao, I${N}Repository, I${N}Service } from './types'"
 
 insert src/core/di/decorators.ts '@new-feature:composables' "export function use${N}Dao(): I${N}Dao {
-  return container.get<I${N}Dao>(TOKENS.${N}Dao)
+  return useInject<I${N}Dao>(TOKENS.${N}Dao)
 }
 
 export function use${N}Repository(): I${N}Repository {
-  return container.get<I${N}Repository>(TOKENS.${N}Repository)
+  return useInject<I${N}Repository>(TOKENS.${N}Repository)
 }
 
 export function use${N}Service(): I${N}Service {
-  return container.get<I${N}Service>(TOKENS.${N}Service)
+  return useInject<I${N}Service>(TOKENS.${N}Service)
 }
 "
 
