@@ -4,7 +4,7 @@
  */
 
 // Container
-export { container, resolve, isBound, rebind, resetContainer } from './container'
+export { container, resolve, isBound, rebind, overrideService, restoreService, resetContainer } from './container'
 
 // Tokens
 export { TOKENS } from './tokens'

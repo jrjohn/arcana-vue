@@ -1,13 +1,12 @@
 import { ref, computed } from 'vue'
 import type { User, UserListResult, CreateUserInput, UpdateUserInput, CreatedUser, UpdatedUser } from '@/domain/entities/user.entity'
-import { userValidator } from '@/domain/validators/user.validator'
 import type { ValidationResult } from '@/domain/validators/user.validator'
 import type { IUserRepository } from '@/repository/user.repository'
 // NOTE: This ES-module import creates a circular reference with container.ts
 // (container → user.service → decorators → container), but it is safe because
-// `useUserRepository()` is only *called* at request-time, after all modules
-// have finished evaluating and the container is fully initialised.
-import { useUserRepository } from '@/core/di/decorators'
+// `useUserRepository()` / `useUserValidator()` are only *called* at request-time,
+// after all modules have finished evaluating and the container is initialised.
+import { useUserRepository, useUserValidator } from '@/core/di/decorators'
 
 /**
  * Returns the registered IUserRepository from the InversifyJS container.
@@ -66,7 +65,7 @@ export function useUserService() {
    * Create a new user
    */
   async function createUser(input: CreateUserInput): Promise<CreatedUser> {
-    const validation = userValidator.validateCreateInput(input)
+    const validation = useUserValidator().validateCreateInput(input)
     if (!validation.isValid) {
       throw new Error(validation.errors.join(', '))
     }
@@ -88,7 +87,7 @@ export function useUserService() {
    * Update an existing user
    */
   async function updateUser(id: number, input: UpdateUserInput): Promise<UpdatedUser> {
-    const validation = userValidator.validateUpdateInput(input)
+    const validation = useUserValidator().validateUpdateInput(input)
     if (!validation.isValid) {
       throw new Error(validation.errors.join(', '))
     }
@@ -178,14 +177,14 @@ export function useUserService() {
  * Validate create user input
  */
 function validateCreateInput(input: CreateUserInput): ValidationResult {
-  return userValidator.validateCreateInput(input)
+  return useUserValidator().validateCreateInput(input)
 }
 
 /**
  * Validate update user input
  */
 function validateUpdateInput(input: UpdateUserInput): ValidationResult {
-  return userValidator.validateUpdateInput(input)
+  return useUserValidator().validateUpdateInput(input)
 }
 
 // Export singleton instance — resolved lazily so container can be set up first

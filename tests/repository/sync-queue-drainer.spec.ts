@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { memoryCache } from '@/data/cache/memory-cache.service'
+import { lruCache } from '@/data/cache/lru-cache.service'
+import { userMapper } from '@/data/mappers/user.mapper'
 import { indexedDbService } from '@/data/cache/indexed-db.service'
 import { networkStatus } from '@/domain/services/network-status.service'
 import { UserDaoImpl } from '@/dao/impl/user.dao.impl'
@@ -48,7 +51,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
     await indexedDbService.clearAll()
     http = fakeApi()
     const dao = new UserDaoImpl(http.api)
-    repo = new UserRepositoryImpl(dao)
+    repo = new UserRepositoryImpl(dao, memoryCache, lruCache, indexedDbService, networkStatus, userMapper)
     clock = 1_000_000
     drainer = new SyncQueueDrainerImpl(dao, indexedDbService, networkStatus, cfg, () => clock)
     setOnline(false)

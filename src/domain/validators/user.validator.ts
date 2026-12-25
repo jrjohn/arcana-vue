@@ -1,5 +1,5 @@
 import type { CreateUserInput, UpdateUserInput } from '@/domain/entities/user.entity'
-import { sanitizationService } from '@/domain/services/sanitization.service'
+import { useSanitizationService } from '@/core/di/decorators'
 
 /**
  * Validation result interface
@@ -53,7 +53,7 @@ export const userValidator = {
       }
     }
 
-    if (sanitizationService.containsXss(trimmed)) {
+    if (useSanitizationService().containsXss(trimmed)) {
       return {
         isValid: false,
         error: 'Name contains invalid characters',
@@ -94,7 +94,7 @@ export const userValidator = {
       }
     }
 
-    if (sanitizationService.containsXss(trimmed)) {
+    if (useSanitizationService().containsXss(trimmed)) {
       return {
         isValid: false,
         error: 'Job title contains invalid characters',

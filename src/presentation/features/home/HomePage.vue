@@ -1,38 +1,18 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
+import { useHomeViewModel } from '@/presentation/view-models'
 import { useI18n } from '@/domain/services/i18n.service'
-import { userService } from '@/domain/services/user.service'
 
 const { t } = useI18n()
+const { outputs, inputs, effects } = useHomeViewModel()
+const { stats, recentUsers } = outputs
 
-const stats = ref({
-  totalUsers: 0,
-  activeProjects: 12,
-  pendingTasks: 28,
-  messages: 156
+const unsubscribe = effects.subscribe((effect) => {
+  console.error('Failed to load users:', effect.payload.error)
 })
 
-const recentUsers = ref<Array<{
-  id: number
-  name: string
-  email: string
-  avatar: string
-}>>([])
-
-onMounted(async () => {
-  try {
-    const result = await userService.getUsers(1)
-    stats.value.totalUsers = result.total
-    recentUsers.value = result.users.slice(0, 5).map(user => ({
-      id: user.id,
-      name: `${user.firstName} ${user.lastName}`,
-      email: user.email,
-      avatar: user.avatar
-    }))
-  } catch (error) {
-    console.error('Failed to load users:', error)
-  }
-})
+onMounted(() => inputs.loadDashboard())
+onUnmounted(() => unsubscribe())
 </script>
 
 <template>

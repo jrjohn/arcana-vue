@@ -1,8 +1,3 @@
-import { memoryCache } from '@/data/cache/memory-cache.service'
-import { lruCache } from '@/data/cache/lru-cache.service'
-import { indexedDbService } from '@/data/cache/indexed-db.service'
-import { networkStatus } from '@/domain/services/network-status.service'
-import { userMapper } from '@/data/mappers/user.mapper'
 import type {
   User,
   UserListResult,
@@ -13,6 +8,13 @@ import type {
 } from '@/domain/entities/user.entity'
 import type { IUserRepository } from '@/data/repositories/user.repository'
 import type { IUserDao } from '@/dao/user.dao'
+import type {
+  ICacheManager,
+  ILruCacheManager,
+  IIndexedDbService,
+  INetworkStatus,
+  IUserMapper
+} from '@/core/di/types'
 
 /**
  * Cache key helpers — kept identical to the legacy repository so that the
@@ -31,12 +33,20 @@ const CACHE_KEYS = {
  * Layer 3: IndexedDB     (10–50 ms) — Offline persistence
  * Layer 4: DAO / API     (100 ms+) — Source of truth
  *
- * This class formally `implements IUserRepository` and receives its
- * HTTP access via the injected {@link IUserDao}, keeping HTTP concerns
- * entirely out of the repository layer.
+ * This class formally `implements IUserRepository` and receives the DAO, the
+ * caches, the network status and the mapper as interfaces. It keeps no state of
+ * its own — the state lives in the injected caches — so the container may build
+ * it on every resolve.
  */
 export class UserRepositoryImpl implements IUserRepository {
-  constructor(private readonly dao: IUserDao) {}
+  constructor(
+    private readonly dao: IUserDao,
+    private readonly memoryCache: ICacheManager,
+    private readonly lruCache: ILruCacheManager,
+    private readonly indexedDb: IIndexedDbService,
+    private readonly networkStatus: INetworkStatus,
+    private readonly mapper: IUserMapper
+  ) {}
 
   // ---------------------------------------------------------------------------
   // Read
@@ -46,19 +56,19 @@ export class UserRepositoryImpl implements IUserRepository {
     const cacheKey = CACHE_KEYS.userList(page)
 
     // Layer 1
-    const memHit = memoryCache.users.get(cacheKey) as UserListResult | undefined
+    const memHit = this.memoryCache.users.get(cacheKey) as UserListResult | undefined
     if (memHit) return memHit
 
     // Layer 2
-    const lruHit = lruCache.users.get(cacheKey) as UserListResult | undefined
+    const lruHit = this.lruCache.users.get(cacheKey) as UserListResult | undefined
     if (lruHit) {
-      memoryCache.users.set(cacheKey, lruHit)
+      this.memoryCache.users.set(cacheKey, lruHit)
       return lruHit
     }
 
     // Layer 3 — offline fallback
-    if (!networkStatus.isOnline.value) {
-      const cached = await indexedDbService.getUsers()
+    if (!this.networkStatus.isOnline.value) {
+      const cached = await this.indexedDb.getUsers()
       if (cached.length > 0) {
         return {
           users: cached,
@@ -72,11 +82,11 @@ export class UserRepositoryImpl implements IUserRepository {
 
     // Layer 4 — fetch via DAO
     const dto = await this.dao.fetchUsers(page)
-    const result = userMapper.toListResult(dto)
+    const result = this.mapper.toListResult(dto)
 
-    memoryCache.users.set(cacheKey, result)
-    lruCache.users.set(cacheKey, result)
-    await indexedDbService.saveUsers(result.users)
+    this.memoryCache.users.set(cacheKey, result)
+    this.lruCache.users.set(cacheKey, result)
+    await this.indexedDb.saveUsers(result.users)
 
     return result
   }
@@ -85,29 +95,29 @@ export class UserRepositoryImpl implements IUserRepository {
     const cacheKey = CACHE_KEYS.user(id)
 
     // Layer 1
-    const memHit = memoryCache.users.get(cacheKey) as User | undefined
+    const memHit = this.memoryCache.users.get(cacheKey) as User | undefined
     if (memHit) return memHit
 
     // Layer 2
-    const lruHit = lruCache.users.get(cacheKey) as User | undefined
+    const lruHit = this.lruCache.users.get(cacheKey) as User | undefined
     if (lruHit) {
-      memoryCache.users.set(cacheKey, lruHit)
+      this.memoryCache.users.set(cacheKey, lruHit)
       return lruHit
     }
 
     // Layer 3 — offline fallback
-    if (!networkStatus.isOnline.value) {
-      const cached = await indexedDbService.getUserById(id)
+    if (!this.networkStatus.isOnline.value) {
+      const cached = await this.indexedDb.getUserById(id)
       if (cached) return cached
     }
 
     // Layer 4 — fetch via DAO
     const dto = await this.dao.fetchUserById(id)
-    const user = userMapper.toEntity(dto.data)
+    const user = this.mapper.toEntity(dto.data)
 
-    memoryCache.users.set(cacheKey, user)
-    lruCache.users.set(cacheKey, user)
-    await indexedDbService.saveUser(user)
+    this.memoryCache.users.set(cacheKey, user)
+    this.lruCache.users.set(cacheKey, user)
+    await this.indexedDb.saveUser(user)
 
     return user
   }
@@ -117,10 +127,10 @@ export class UserRepositoryImpl implements IUserRepository {
   // ---------------------------------------------------------------------------
 
   async createUser(input: CreateUserInput): Promise<CreatedUser> {
-    const requestDto = userMapper.toCreateRequest(input)
+    const requestDto = this.mapper.toCreateRequest(input)
 
-    if (!networkStatus.isOnline.value) {
-      await indexedDbService.addToSyncQueue({
+    if (!this.networkStatus.isOnline.value) {
+      await this.indexedDb.addToSyncQueue({
         type: 'create',
         entityType: 'user',
         entityId: `temp_${Date.now()}`,
@@ -137,16 +147,16 @@ export class UserRepositoryImpl implements IUserRepository {
     }
 
     const responseDto = await this.dao.createUser(requestDto)
-    const created = userMapper.toCreatedUser(responseDto)
+    const created = this.mapper.toCreatedUser(responseDto)
     this.invalidateListCache()
     return created
   }
 
   async updateUser(id: number, input: UpdateUserInput): Promise<UpdatedUser> {
-    const requestDto = userMapper.toUpdateRequest(input)
+    const requestDto = this.mapper.toUpdateRequest(input)
 
-    if (!networkStatus.isOnline.value) {
-      await indexedDbService.addToSyncQueue({
+    if (!this.networkStatus.isOnline.value) {
+      await this.indexedDb.addToSyncQueue({
         type: 'update',
         entityType: 'user',
         entityId: id,
@@ -162,19 +172,19 @@ export class UserRepositoryImpl implements IUserRepository {
     }
 
     const responseDto = await this.dao.updateUser(id, requestDto)
-    const updated = userMapper.toUpdatedUser(responseDto)
+    const updated = this.mapper.toUpdatedUser(responseDto)
 
     const cacheKey = CACHE_KEYS.user(id)
-    memoryCache.users.delete(cacheKey)
-    lruCache.users.delete(cacheKey)
+    this.memoryCache.users.delete(cacheKey)
+    this.lruCache.users.delete(cacheKey)
     this.invalidateListCache()
 
     return updated
   }
 
   async deleteUser(id: number): Promise<void> {
-    if (!networkStatus.isOnline.value) {
-      await indexedDbService.addToSyncQueue({
+    if (!this.networkStatus.isOnline.value) {
+      await this.indexedDb.addToSyncQueue({
         type: 'delete',
         entityType: 'user',
         entityId: id,
@@ -182,16 +192,16 @@ export class UserRepositoryImpl implements IUserRepository {
         createdAt: Date.now(),
         retryCount: 0
       })
-      await indexedDbService.deleteUser(id)
+      await this.indexedDb.deleteUser(id)
       return
     }
 
     await this.dao.deleteUser(id)
 
     const cacheKey = CACHE_KEYS.user(id)
-    memoryCache.users.delete(cacheKey)
-    lruCache.users.delete(cacheKey)
-    await indexedDbService.deleteUser(id)
+    this.memoryCache.users.delete(cacheKey)
+    this.lruCache.users.delete(cacheKey)
+    await this.indexedDb.deleteUser(id)
     this.invalidateListCache()
   }
 
@@ -200,16 +210,16 @@ export class UserRepositoryImpl implements IUserRepository {
   // ---------------------------------------------------------------------------
 
   invalidateListCache(): void {
-    for (const key of memoryCache.users.keys()) {
-      if (key.startsWith('users:list:')) memoryCache.users.delete(key)
+    for (const key of this.memoryCache.users.keys()) {
+      if (key.startsWith('users:list:')) this.memoryCache.users.delete(key)
     }
-    lruCache.users.deletePattern(/^users:list:/)
+    this.lruCache.users.deletePattern(/^users:list:/)
   }
 
   async clearAllCaches(): Promise<void> {
-    memoryCache.users.clear()
-    lruCache.users.clear()
-    await indexedDbService.clearUsers()
+    this.memoryCache.users.clear()
+    this.lruCache.users.clear()
+    await this.indexedDb.clearUsers()
   }
 
   async prefetchUsers(pages: number[]): Promise<void> {

@@ -37,6 +37,7 @@
 export * from './base.view-model'
 
 // Feature ViewModels
+export * from './home.view-model'
 export * from './user-list.view-model'
 export * from './user-detail.view-model'
 export * from './user-form.view-model'

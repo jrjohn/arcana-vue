@@ -21,8 +21,7 @@ import {
   createDialogState,
   createSelectionState
 } from './base.view-model'
-import { userService } from '@/domain/services/user.service'
-import { useUserRepository } from '@/core/di/decorators'
+import { useUserRepository, useUserService } from '@/core/di/decorators'
 import { useI18n } from '@/domain/services/i18n.service'
 import type { User } from '@/domain/entities/user.entity'
 
@@ -109,6 +108,9 @@ export interface UserListInputs {
 
 export function useUserListViewModel() {
   const { t } = useI18n()
+
+  // Resolved through the DI container, so a rebound service is the one this screen uses
+  const userService = useUserService()
 
   // ---------------------------------------------------------------------------
   // STATE

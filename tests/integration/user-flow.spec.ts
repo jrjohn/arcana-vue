@@ -3,8 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createWebHistory } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 import App from '@/App.vue'
-import { UserRepositoryImpl } from '@/repository/impl/user.repository.impl'
-import { UserDaoImpl } from '@/dao/impl/user.dao.impl'
+import { useUserRepository } from '@/core/di'
 import type { IUserRepository } from '@/data/repositories/user.repository'
 import { indexedDbService } from '@/data/cache/indexed-db.service'
 import type { UsersListResponseDto, UserResponseDto, CreateUserResponseDto, UpdateUserResponseDto } from '@/data/dtos/user.dto'
@@ -62,9 +61,9 @@ describe('User Flow Integration Tests', () => {
     vi.clearAllMocks()
     setActivePinia(createPinia())
 
-    // Build repository through the current DI wiring: apiService -> DAO -> repository.
+    // The container's own wiring: apiService -> DAO -> repository.
     // The apiService import is the vi.mock above, so the URL assertions still hold.
-    userRepository = new UserRepositoryImpl(new UserDaoImpl(apiService))
+    userRepository = useUserRepository()
 
     // Clear caches
     await userRepository.clearAllCaches()

@@ -11,18 +11,10 @@ vi.mock('@/domain/services/user.service', () => ({
   }
 }))
 
-// The view-model resolves the repository (for prefetch) via useUserRepository()
-// from the DI container, so mock that resolver, not the interface-only module.
-const { userRepository } = vi.hoisted(() => ({
-  userRepository: {
-    prefetchUsers: vi.fn()
-  }
-}))
+// The view-model resolves the repository (for prefetch) from the DI container
+const userRepository = { prefetchUsers: vi.fn() }
 
-vi.mock('@/core/di/decorators', () => ({
-  useUserRepository: () => userRepository
-}))
-
+import { createMockInjector, TOKENS } from '@/core/di'
 import { userService } from '@/domain/services/user.service'
 
 describe('useUserListViewModel', () => {
@@ -41,6 +33,7 @@ describe('useUserListViewModel', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    createMockInjector(TOKENS.UserRepository, userRepository)
     vi.mocked(userService.getUsers).mockResolvedValue(mockUsersResponse)
     vi.mocked(userService.searchUsers).mockResolvedValue({ ...mockUsersResponse, total: 2, totalPages: 1 })
     vi.mocked(userService.deleteUser).mockResolvedValue(undefined)
