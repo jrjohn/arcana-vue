@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.5](https://github.com/jrjohn/arcana-vue/compare/v1.5.4...v1.5.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vite to v8.4.6 ([#321](https://github.com/jrjohn/arcana-vue/issues/321)) ([6fea86e](https://github.com/jrjohn/arcana-vue/commit/6fea86ea71dbd77278d1d488f2f2a96cee0ed581))
+* **deps:** update dependency vue-router to v5.7.7 ([#322](https://github.com/jrjohn/arcana-vue/issues/322)) ([373e4f2](https://github.com/jrjohn/arcana-vue/commit/373e4f251e796cd0aa27145e0d7ed5768a9d8a1e))
+
 ## [1.5.4](https://github.com/jrjohn/arcana-vue/compare/v1.5.3...v1.5.4) (2026-12-23)
 
 
