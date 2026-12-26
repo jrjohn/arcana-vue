@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/jrjohn/arcana-vue/compare/v1.5.5...v1.6.0) (2026-12-25)
+
+
+### Features
+
+* **di:** screens and view-models get their services from the container ([#320](https://github.com/jrjohn/arcana-vue/issues/320)) ([b155598](https://github.com/jrjohn/arcana-vue/commit/b1555982e118488ef8b2c49e3e7b513123f00a13))
+
 ## [1.5.5](https://github.com/jrjohn/arcana-vue/compare/v1.5.4...v1.5.5) (2026-12-25)
 
 
