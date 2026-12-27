@@ -969,4 +969,4 @@ insert src/router/index.ts '@new-feature:nav' "  ${cp}: {
   },"
 
 echo "new-feature: ${N} slice created (${#FILES[@]} files + DI/router registration)."
-echo "next: npx vitest run --coverage && npx vite build && tools/arch-check.sh"
+echo "next: npx vitest run --coverage && npm run build && tools/arch-check.sh"

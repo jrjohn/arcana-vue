@@ -111,7 +111,7 @@ Run these, in this order, and paste the last line of each into your summary:
 ```bash
 tools/arch-check.sh                 # must print "arch-check: PASS"
 npx vitest run --coverage           # Jenkins "Unit Tests" (docker-compose.test.yml); fails below the coverage thresholds
-npx vite build                      # Jenkins "Docker Compose Build" (Dockerfile.ci runs exactly this)
+npm run build                       # vue-tsc, then vite build; Jenkins "Docker Compose Build" (Dockerfile.ci runs exactly this)
 ```
 
 Without a local Node toolchain, run the identical lanes in Docker:
@@ -120,8 +120,8 @@ Without a local Node toolchain, run the identical lanes in Docker:
 cannot run locally; keep R8.
 
 What CI does **not** run, so do not claim it passed: `npm run lint` (no ESLint is installed
-or configured) and `npm run build` / `vue-tsc` (fails to start under TypeScript 7). Do not
-report either as a check you ran.
+or configured) and a type check of `tests/` (`vue-tsc` covers `src/` and `vite.config.ts`).
+TypeScript stays on 6.0 until `vue-tsc` can load version 7.
 
 ## 6. Reference
 
