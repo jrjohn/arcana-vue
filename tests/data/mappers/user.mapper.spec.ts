@@ -130,24 +130,28 @@ describe('User Mapper', () => {
     it('should map CreateUserInput to CreateUserRequestDto', () => {
       const input: CreateUserInput = {
         name: '  John Doe  ',
+        email: '  a@example.com  ',
         job: '  Developer  '
       }
 
       const request = userMapper.toCreateRequest(input)
 
       expect(request.name).toBe('John Doe')
+      expect(request.email).toBe('a@example.com')
       expect(request.job).toBe('Developer')
     })
 
     it('should trim whitespace', () => {
       const input: CreateUserInput = {
         name: '   Jane   ',
+        email: '  a@example.com  ',
         job: '   Designer   '
       }
 
       const request = userMapper.toCreateRequest(input)
 
       expect(request.name).toBe('Jane')
+      expect(request.email).toBe('a@example.com')
       expect(request.job).toBe('Designer')
     })
   })
@@ -174,24 +178,28 @@ describe('User Mapper', () => {
     it('should map UpdateUserInput to UpdateUserRequestDto', () => {
       const input: UpdateUserInput = {
         name: '  Jane Doe  ',
+        email: '  a@example.com  ',
         job: '  Designer  '
       }
 
       const request = userMapper.toUpdateRequest(input)
 
       expect(request.name).toBe('Jane Doe')
+      expect(request.email).toBe('a@example.com')
       expect(request.job).toBe('Designer')
     })
 
     it('should trim whitespace', () => {
       const input: UpdateUserInput = {
         name: '   Updated Name   ',
+        email: '  a@example.com  ',
         job: '   Updated Job   '
       }
 
       const request = userMapper.toUpdateRequest(input)
 
       expect(request.name).toBe('Updated Name')
+      expect(request.email).toBe('a@example.com')
       expect(request.job).toBe('Updated Job')
     })
   })

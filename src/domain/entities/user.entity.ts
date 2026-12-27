@@ -26,6 +26,7 @@ export interface UserListResult {
  */
 export interface CreateUserInput {
   name: string
+  email: string
   job: string
 }
 
@@ -34,6 +35,7 @@ export interface CreateUserInput {
  */
 export interface UpdateUserInput {
   name: string
+  email: string
   job: string
 }
 

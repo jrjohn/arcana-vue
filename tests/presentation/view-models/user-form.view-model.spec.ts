@@ -164,7 +164,7 @@ describe('useUserFormViewModel', () => {
 
       await vm.inputs.submit()
 
-      expect(userService.createUser).toHaveBeenCalledWith({ name: 'John Doe', job: 'Developer' })
+      expect(userService.createUser).toHaveBeenCalledWith({ name: 'John Doe', email: 'john@test.com', job: 'Developer' })
       expect(effectHandler).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'toast', payload: expect.objectContaining({ variant: 'success' }) })
       )
@@ -209,7 +209,7 @@ describe('useUserFormViewModel', () => {
 
       await vm.inputs.submit()
 
-      expect(userService.createUser).toHaveBeenCalledWith({ name: 'John Doe', job: 'User' })
+      expect(userService.createUser).toHaveBeenCalledWith({ name: 'John Doe', email: 'john@test.com', job: 'User' })
     })
 
     it('should handle submit error', async () => {

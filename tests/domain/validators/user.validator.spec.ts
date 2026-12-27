@@ -23,6 +23,19 @@ describe('User Validator', () => {
       expect(result.errorKey).toBe('user.form.nameTooShort')
     })
 
+    it.each(['王', '김', 'あ', 'ア', '𠮷'])('should return valid for the one-character name %s', (name) => {
+      expect(userValidator.validateName(name).isValid).toBe(true)
+    })
+
+    it.each(['é', '-', '1', '。'])('should return invalid for the single character %s', (name) => {
+      expect(userValidator.validateName(name).errorKey).toBe('user.form.nameTooShort')
+    })
+
+    it('should count characters, not UTF-16 units', () => {
+      expect(userValidator.validateName('𠮷'.repeat(100)).isValid).toBe(true)
+      expect(userValidator.validateName('𠮷'.repeat(101)).errorKey).toBe('user.form.nameTooLong')
+    })
+
     it('should return invalid for name more than 100 characters', () => {
       const longName = 'A'.repeat(101)
       const result = userValidator.validateName(longName)
@@ -153,6 +166,7 @@ describe('User Validator', () => {
     it('should return valid for valid input', () => {
       const result = userValidator.validateCreateInput({
         name: 'John Doe',
+        email: 'a@example.com',
         job: 'Developer'
       })
 
@@ -164,6 +178,7 @@ describe('User Validator', () => {
     it('should return invalid for empty name', () => {
       const result = userValidator.validateCreateInput({
         name: '',
+        email: 'a@example.com',
         job: 'Developer'
       })
 
@@ -175,6 +190,7 @@ describe('User Validator', () => {
     it('should return invalid for empty job', () => {
       const result = userValidator.validateCreateInput({
         name: 'John Doe',
+        email: 'a@example.com',
         job: ''
       })
 
@@ -186,6 +202,7 @@ describe('User Validator', () => {
     it('should return multiple errors for invalid input', () => {
       const result = userValidator.validateCreateInput({
         name: '',
+        email: 'a@example.com',
         job: ''
       })
 
@@ -195,10 +212,16 @@ describe('User Validator', () => {
     })
   })
 
+  it.each(['validateCreateInput', 'validateUpdateInput'] as const)('%s should refuse an invalid email', (method) => {
+    const result = userValidator[method]({ name: 'John Doe', email: 'not-an-email', job: 'Developer' })
+    expect(result.errorKeys).toEqual(['user.form.emailInvalid'])
+  })
+
   describe('validateUpdateInput', () => {
     it('should return valid for valid input', () => {
       const result = userValidator.validateUpdateInput({
         name: 'Jane Doe',
+        email: 'a@example.com',
         job: 'Designer'
       })
 
@@ -209,6 +232,7 @@ describe('User Validator', () => {
     it('should return invalid for invalid input', () => {
       const result = userValidator.validateUpdateInput({
         name: '',
+        email: 'a@example.com',
         job: ''
       })
 

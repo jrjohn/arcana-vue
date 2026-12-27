@@ -47,6 +47,7 @@ export interface SupportDto {
  */
 export interface CreateUserRequestDto {
   name: string
+  email: string
   job: string
 }
 
@@ -65,6 +66,7 @@ export interface CreateUserResponseDto {
  */
 export interface UpdateUserRequestDto {
   name: string
+  email: string
   job: string
 }
 
