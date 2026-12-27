@@ -60,6 +60,7 @@ export const userMapper = {
   toCreateRequest(input: CreateUserInput): CreateUserRequestDto {
     return {
       name: input.name.trim(),
+      email: input.email.trim(),
       job: input.job.trim()
     }
   },
@@ -82,6 +83,7 @@ export const userMapper = {
   toUpdateRequest(input: UpdateUserInput): UpdateUserRequestDto {
     return {
       name: input.name.trim(),
+      email: input.email.trim(),
       job: input.job.trim()
     }
   },

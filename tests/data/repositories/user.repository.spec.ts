@@ -166,16 +166,16 @@ describe('User Repository', () => {
       }
       vi.mocked(apiService.post).mockResolvedValue(createResponse)
 
-      const result = await userRepository.createUser({ name: 'John Doe', job: 'Developer' })
+      const result = await userRepository.createUser({ name: 'John Doe', email: 'a@example.com', job: 'Developer' })
 
-      expect(apiService.post).toHaveBeenCalledWith('/users', { name: 'John Doe', job: 'Developer' })
+      expect(apiService.post).toHaveBeenCalledWith('/users', { name: 'John Doe', email: 'a@example.com', job: 'Developer' })
       expect(result.id).toBe('123')
     })
 
     it('should queue for offline sync when offline', async () => {
       vi.mocked(networkStatus.isOnline).value = false
 
-      const result = await userRepository.createUser({ name: 'Offline User', job: 'Dev' })
+      const result = await userRepository.createUser({ name: 'Offline User', email: 'a@example.com', job: 'Dev' })
 
       expect(apiService.post).not.toHaveBeenCalled()
       expect(result.name).toBe('Offline User')
@@ -196,9 +196,9 @@ describe('User Repository', () => {
       }
       vi.mocked(apiService.put).mockResolvedValue(updateResponse)
 
-      const result = await userRepository.updateUser(1, { name: 'Jane Doe', job: 'Designer' })
+      const result = await userRepository.updateUser(1, { name: 'Jane Doe', email: 'a@example.com', job: 'Designer' })
 
-      expect(apiService.put).toHaveBeenCalledWith('/users/1', { name: 'Jane Doe', job: 'Designer' })
+      expect(apiService.put).toHaveBeenCalledWith('/users/1', { name: 'Jane Doe', email: 'a@example.com', job: 'Designer' })
       expect(result.name).toBe('Jane Doe')
     })
 
@@ -210,7 +210,7 @@ describe('User Repository', () => {
       await userRepository.getUserById(1)
 
       // Update
-      await userRepository.updateUser(1, { name: 'Updated', job: 'Dev' })
+      await userRepository.updateUser(1, { name: 'Updated', email: 'a@example.com', job: 'Dev' })
 
       // Cache should be invalidated
       expect(memoryCache.users.has('users:1')).toBe(false)
@@ -219,7 +219,7 @@ describe('User Repository', () => {
     it('should queue for offline sync when offline', async () => {
       vi.mocked(networkStatus.isOnline).value = false
 
-      const result = await userRepository.updateUser(1, { name: 'Offline Update', job: 'Dev' })
+      const result = await userRepository.updateUser(1, { name: 'Offline Update', email: 'a@example.com', job: 'Dev' })
 
       expect(apiService.put).not.toHaveBeenCalled()
       expect(result.name).toBe('Offline Update')

@@ -250,14 +250,15 @@ export function useUserFormViewModel() {
     try {
       const values = form.values.value
       const name = `${values.firstName} ${values.lastName}`
+      const email = values.email
       const job = values.job || 'User'
 
       if (isEditMode.value && originalUser.value) {
-        await userService.updateUser(originalUser.value.id, { name, job })
+        await userService.updateUser(originalUser.value.id, { name, email, job })
         effects.emit({ type: 'toast', payload: { message: t('user.form.updateSuccess'), variant: 'success' } })
         effects.emit({ type: 'navigation', payload: { route: 'detail', userId: originalUser.value.id } })
       } else {
-        await userService.createUser({ name, job })
+        await userService.createUser({ name, email, job })
         effects.emit({ type: 'toast', payload: { message: t('user.form.createSuccess'), variant: 'success' } })
         effects.emit({ type: 'navigation', payload: { route: 'list' } })
       }

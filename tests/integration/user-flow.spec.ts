@@ -136,11 +136,13 @@ describe('User Flow Integration Tests', () => {
     it('should create new user', async () => {
       const result = await userRepository.createUser({
         name: 'New User',
+        email: 'a@example.com',
         job: 'Developer'
       })
 
       expect(apiService.post).toHaveBeenCalledWith('/users', {
         name: 'New User',
+        email: 'a@example.com',
         job: 'Developer'
       })
       expect(result.id).toBe('3')
@@ -150,11 +152,13 @@ describe('User Flow Integration Tests', () => {
     it('should update existing user', async () => {
       const result = await userRepository.updateUser(1, {
         name: 'Updated Name',
+        email: 'a@example.com',
         job: 'Designer'
       })
 
       expect(apiService.put).toHaveBeenCalledWith('/users/1', {
         name: 'Updated Name',
+        email: 'a@example.com',
         job: 'Designer'
       })
       expect(result.name).toBe('Updated Name')
@@ -186,7 +190,7 @@ describe('User Flow Integration Tests', () => {
       vi.mocked(apiService.get).mockClear()
 
       // Create user (should invalidate list cache)
-      await userRepository.createUser({ name: 'Test', job: 'Dev' })
+      await userRepository.createUser({ name: 'Test', email: 'a@example.com', job: 'Dev' })
 
       // Next fetch should hit API
       await userRepository.getUsers(1)
@@ -199,7 +203,7 @@ describe('User Flow Integration Tests', () => {
       vi.mocked(apiService.get).mockClear()
 
       // Update user (should invalidate cache)
-      await userRepository.updateUser(1, { name: 'Updated', job: 'Dev' })
+      await userRepository.updateUser(1, { name: 'Updated', email: 'a@example.com', job: 'Dev' })
 
       // Next fetch should hit API
       await userRepository.getUserById(1)

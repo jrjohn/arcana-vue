@@ -63,23 +63,23 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
   })
 
   it('offline writes are queued, not sent', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     await repo.deleteUser(3)
     expect(http.calls).toEqual([])
     expect((await indexedDbService.getPendingSyncItems()).map((i) => i.type)).toEqual(['create', 'update', 'delete'])
   })
 
   it('does nothing while still offline (control)', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
     expect(await drainer.drain()).toEqual({ sent: 0, retried: 0, failed: 0 })
     expect(http.calls).toEqual([])
     expect(await indexedDbService.getPendingSyncItems()).toHaveLength(1)
   })
 
   it('going online sends the queue in order and empties it (via the online listener)', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     await repo.deleteUser(3)
     drainer.start() // offline: start's own drain sends nothing
     await flush()
@@ -93,14 +93,14 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
   })
 
   it('without start() going online sends nothing (control for the listener)', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
     setOnline(true)
     await flush()
     expect(http.calls).toEqual([])
   })
 
   it('start() drains immediately when already online (app start)', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
     ;(navigator as { onLine: boolean }).onLine = true
     globalThis.dispatchEvent(new Event('online'))
     await flush()
@@ -110,7 +110,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
   })
 
   it('5xx / network error keeps the item, backs off, and stops so order is preserved', async () => {
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     await repo.deleteUser(3)
     setOnline(true)
     http.setFail(() => httpError(503))
@@ -142,7 +142,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
     const listener = (e: Event) => events.push(e)
     globalThis.addEventListener('sync:failed', listener)
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     await repo.deleteUser(3)
     setOnline(true)
     http.setFail((m) => (m === 'PUT' ? httpError(422) : undefined))
@@ -161,8 +161,8 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
   })
 
   it('two concurrent drains send each item only once', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     setOnline(true)
     const [a, b] = await Promise.all([drainer.drain(), drainer.drain()])
     expect(a).toBe(b)
@@ -170,7 +170,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
   })
 
   it('the periodic timer drains without any online event, and stop() ends it', async () => {
-    await repo.createUser({ name: 'A', job: 'dev' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
     ;(navigator as { onLine: boolean }).onLine = true
     globalThis.dispatchEvent(new Event('online'))
     const timed = new SyncQueueDrainerImpl(new UserDaoImpl(http.api), indexedDbService, networkStatus, { ...cfg, intervalMs: 50 })
@@ -189,7 +189,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
 
   it('backoff delay is capped at backoffMaxMs', async () => {
     const capped = new SyncQueueDrainerImpl(new UserDaoImpl(http.api), indexedDbService, networkStatus, { ...cfg, backoffMaxMs: 3000 }, () => clock)
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     setOnline(true)
     http.setFail(() => httpError(500))
     const delays: number[] = []
@@ -203,7 +203,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
   })
 
   it('408 and 429 are treated as temporary, not permanent', async () => {
-    await repo.updateUser(2, { name: 'B', job: 'qa' })
+    await repo.updateUser(2, { name: 'B', email: 'a@example.com', job: 'qa' })
     setOnline(true)
     for (const status of [408, 429]) {
       http.setFail(() => httpError(status))
@@ -224,7 +224,7 @@ describe('SyncQueueDrainer (offline-first write replay)', () => {
 
   it('disabled config never starts', async () => {
     const off = new SyncQueueDrainerImpl(new UserDaoImpl(http.api), indexedDbService, networkStatus, { ...cfg, enabled: false })
-    await repo.createUser({ name: 'A', job: 'dev' })
+    await repo.createUser({ name: 'A', email: 'a@example.com', job: 'dev' })
     off.start()
     setOnline(true)
     await flush()

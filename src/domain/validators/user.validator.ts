@@ -2,6 +2,13 @@ import type { CreateUserInput, UpdateUserInput } from '@/domain/entities/user.en
 import { useSanitizationService } from '@/core/di/decorators'
 
 /**
+ * Family and given names of one character are common in Chinese, Japanese and Korean;
+ * in other scripts a single character is almost always a typing mistake.
+ */
+const SINGLE_CHARACTER_NAME =
+  /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]$/u
+
+/**
  * Validation result interface
  */
 export interface ValidationResult {
@@ -36,8 +43,10 @@ export const userValidator = {
     }
 
     const trimmed = name.trim()
+    // Characters, not UTF-16 units: a rare Han character takes two units
+    const length = Array.from(trimmed).length
 
-    if (trimmed.length < 2) {
+    if (length < 2 && !SINGLE_CHARACTER_NAME.test(trimmed)) {
       return {
         isValid: false,
         error: 'Name must be at least 2 characters',
@@ -45,7 +54,7 @@ export const userValidator = {
       }
     }
 
-    if (trimmed.length > 100) {
+    if (length > 100) {
       return {
         isValid: false,
         error: 'Name must be less than 100 characters',
@@ -142,6 +151,12 @@ export const userValidator = {
     if (!nameValidation.isValid && nameValidation.error && nameValidation.errorKey) {
       errors.push(nameValidation.error)
       errorKeys.push(nameValidation.errorKey)
+    }
+
+    const emailValidation = this.validateEmail(input.email)
+    if (!emailValidation.isValid && emailValidation.error && emailValidation.errorKey) {
+      errors.push(emailValidation.error)
+      errorKeys.push(emailValidation.errorKey)
     }
 
     const jobValidation = this.validateJob(input.job)

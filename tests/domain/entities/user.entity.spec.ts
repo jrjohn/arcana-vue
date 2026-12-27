@@ -57,6 +57,7 @@ describe('User Entity Types', () => {
     it('should have correct structure', () => {
       const input: CreateUserInput = {
         name: 'John Doe',
+        email: 'a@example.com',
         job: 'Developer'
       }
 
@@ -69,6 +70,7 @@ describe('User Entity Types', () => {
     it('should have correct structure', () => {
       const input: UpdateUserInput = {
         name: 'Jane Doe',
+        email: 'a@example.com',
         job: 'Designer'
       }
 

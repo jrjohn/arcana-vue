@@ -120,16 +120,16 @@ describe('User Service', () => {
       vi.mocked(userRepository.createUser).mockResolvedValue(createdUser)
 
       const service = useUserService()
-      const result = await service.createUser({ name: 'John', job: 'Developer' })
+      const result = await service.createUser({ name: 'John', email: 'a@example.com', job: 'Developer' })
 
-      expect(userRepository.createUser).toHaveBeenCalledWith({ name: 'John', job: 'Developer' })
+      expect(userRepository.createUser).toHaveBeenCalledWith({ name: 'John', email: 'a@example.com', job: 'Developer' })
       expect(result).toEqual(createdUser)
     })
 
     it('should throw error for invalid input', async () => {
       const service = useUserService()
 
-      await expect(service.createUser({ name: '', job: '' })).rejects.toThrow()
+      await expect(service.createUser({ name: '', email: 'a@example.com', job: '' })).rejects.toThrow()
     })
 
     it('should handle repository errors', async () => {
@@ -137,7 +137,7 @@ describe('User Service', () => {
 
       const service = useUserService()
 
-      await expect(service.createUser({ name: 'John', job: 'Dev' })).rejects.toThrow('Create failed')
+      await expect(service.createUser({ name: 'John', email: 'a@example.com', job: 'Dev' })).rejects.toThrow('Create failed')
     })
 
     it('should wrap non-Error objects', async () => {
@@ -145,7 +145,7 @@ describe('User Service', () => {
 
       const service = useUserService()
 
-      await expect(service.createUser({ name: 'John', job: 'Dev' })).rejects.toThrow('Failed to create user')
+      await expect(service.createUser({ name: 'John', email: 'a@example.com', job: 'Dev' })).rejects.toThrow('Failed to create user')
     })
   })
 
@@ -155,16 +155,16 @@ describe('User Service', () => {
       vi.mocked(userRepository.updateUser).mockResolvedValue(updatedUser)
 
       const service = useUserService()
-      const result = await service.updateUser(1, { name: 'Jane', job: 'Designer' })
+      const result = await service.updateUser(1, { name: 'Jane', email: 'a@example.com', job: 'Designer' })
 
-      expect(userRepository.updateUser).toHaveBeenCalledWith(1, { name: 'Jane', job: 'Designer' })
+      expect(userRepository.updateUser).toHaveBeenCalledWith(1, { name: 'Jane', email: 'a@example.com', job: 'Designer' })
       expect(result).toEqual(updatedUser)
     })
 
     it('should throw error for invalid input', async () => {
       const service = useUserService()
 
-      await expect(service.updateUser(1, { name: '', job: '' })).rejects.toThrow()
+      await expect(service.updateUser(1, { name: '', email: 'a@example.com', job: '' })).rejects.toThrow()
     })
 
     it('should handle repository errors', async () => {
@@ -172,7 +172,7 @@ describe('User Service', () => {
 
       const service = useUserService()
 
-      await expect(service.updateUser(1, { name: 'Jane', job: 'Dev' })).rejects.toThrow('Update failed')
+      await expect(service.updateUser(1, { name: 'Jane', email: 'a@example.com', job: 'Dev' })).rejects.toThrow('Update failed')
     })
 
     it('should wrap non-Error objects', async () => {
@@ -180,7 +180,7 @@ describe('User Service', () => {
 
       const service = useUserService()
 
-      await expect(service.updateUser(1, { name: 'Jane', job: 'Dev' })).rejects.toThrow('Failed to update user')
+      await expect(service.updateUser(1, { name: 'Jane', email: 'a@example.com', job: 'Dev' })).rejects.toThrow('Failed to update user')
     })
   })
 
@@ -288,14 +288,14 @@ describe('User Service', () => {
   describe('validateCreateInput', () => {
     it('should validate valid input', () => {
       const service = useUserService()
-      const result = service.validateCreateInput({ name: 'John', job: 'Dev' })
+      const result = service.validateCreateInput({ name: 'John', email: 'a@example.com', job: 'Dev' })
 
       expect(result.isValid).toBe(true)
     })
 
     it('should invalidate empty input', () => {
       const service = useUserService()
-      const result = service.validateCreateInput({ name: '', job: '' })
+      const result = service.validateCreateInput({ name: '', email: 'a@example.com', job: '' })
 
       expect(result.isValid).toBe(false)
     })
@@ -304,14 +304,14 @@ describe('User Service', () => {
   describe('validateUpdateInput', () => {
     it('should validate valid input', () => {
       const service = useUserService()
-      const result = service.validateUpdateInput({ name: 'Jane', job: 'Designer' })
+      const result = service.validateUpdateInput({ name: 'Jane', email: 'a@example.com', job: 'Designer' })
 
       expect(result.isValid).toBe(true)
     })
 
     it('should invalidate empty input', () => {
       const service = useUserService()
-      const result = service.validateUpdateInput({ name: '', job: '' })
+      const result = service.validateUpdateInput({ name: '', email: 'a@example.com', job: '' })
 
       expect(result.isValid).toBe(false)
     })
