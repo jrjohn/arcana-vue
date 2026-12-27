@@ -3,7 +3,7 @@
 
 [![Architecture Rating](.github/badges/architecture-rating-8-8-10-green.svg)](#architecture-evaluation)
 ![Vue](.github/badges/vue-3-5-48-42b883-3d2aeebb.svg)
-![TypeScript](.github/badges/typescript-7-1-2-blue-89a82e8a.svg)
+![TypeScript](.github/badges/typescript-6-0-3-blue.svg)
 ![Vite](.github/badges/vite-8-4-5-646cff-ef3c9147.svg)
 
 <!-- agent-managed badges START -->
@@ -41,7 +41,7 @@ Enterprise-grade Vue 3 application implementing Clean Architecture with MVVM + I
 | **MVVM Pattern** | 10/10 | Sophisticated I/O/E pattern with models, outputs, inputs, effects |
 | **Caching Strategy** | 10/10 | 4-layer progressive cache (Memory → LRU → IndexedDB → API) |
 | **Security** | 8/10 | XSS prevention + input sanitization on the user form; avatar URLs from the API are scheme-validated before rendering |
-| **Type Safety** | 10/10 | Strict TypeScript with decorators and path aliases |
+| **Type Safety** | 10/10 | Strict TypeScript with decorators and path aliases; `vue-tsc` checks `src/` (templates included) in every CI build |
 | **Navigation** | 10/10 | Type-safe NavGraph pattern with compile-time checks |
 | **DI Container** | 7/10 | InversifyJS container supplies every service the screens and view-models use, so a rebound service reaches the screen (tested); i18n stays a plain composable (`useI18n()`), outside the container |
 | **Error Handling** | 10/10 | Global boundaries + structured error types |
@@ -56,7 +56,7 @@ Enterprise-grade Vue 3 application implementing Clean Architecture with MVVM + I
 | Category | Technology |
 |----------|------------|
 | Framework | Vue 3.5+ (Composition API, `<script setup>`) |
-| Language | TypeScript 7.0+ (strict mode) |
+| Language | TypeScript 6.0 (strict mode; `vue-tsc` cannot load TypeScript 7 yet) |
 | Build | Vite 8.0+ |
 | State | Pinia 4.0 + ViewModel pattern |
 | Routing | Vue Router 5.0 |
@@ -265,8 +265,7 @@ removeMockInjector(TOKENS.UserService)   // puts the original back
 
 ### Prerequisites
 
-- Node.js 18+
-- npm 9+
+- Node.js 26 (as in CI), or 22.22.2+ / 24.15+
 
 ### Installation
 
@@ -289,14 +288,16 @@ npm run build
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start dev server |
-| `npm run build` | Build for production |
+| `npm run build` | Type check, then build for production |
+| `npm run type-check` | Type check only (`vue-tsc -b`) |
 | `npm run preview` | Preview production build |
 | `npm test` | Run tests in watch mode |
 | `npm run test:run` | Run tests once |
 | `npm run test:coverage` | Run tests with coverage report |
 | `npm run test:ui` | Open Vitest UI |
-| `npm run lint` | Lint and fix code |
-| `npm run format` | Format code with Prettier |
+
+There is no linter or formatter yet: `npm run lint` and `npm run format` are defined, but ESLint and
+Prettier are not installed.
 
 ## Configuration
 
