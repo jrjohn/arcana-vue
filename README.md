@@ -270,14 +270,17 @@ removeMockInjector(TOKENS.UserService)   // puts the original back
 ### Installation
 
 ```bash
+git clone https://github.com/jrjohn/arcana-vue.git
+cd arcana-vue
+
 # Install dependencies
 npm install
 
 # Start development server
-npm run dev
+npm run dev    # http://localhost:4200
 
-# Run tests
-npm test
+# Run tests (npm test watches for changes)
+npm run test:run
 
 # Build for production
 npm run build
@@ -506,68 +509,37 @@ sudo systemctl reload nginx
 
 ### Docker
 
-**Dockerfile (multi-stage build):**
-
-```dockerfile
-# ── Stage 1: Build ──────────────────────────────────────────
-FROM node:22-alpine AS builder
-
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-
-COPY . .
-RUN npm run build
-
-# ── Stage 2: Serve ──────────────────────────────────────────
-FROM nginx:alpine
-
-# Copy build output
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Custom Nginx configuration (SPA routing support)
-RUN echo 'server { \
-    listen 80; \
-    root /usr/share/nginx/html; \
-    index index.html; \
-    location / { \
-        try_files $uri $uri/ /index.html; \
-    } \
-}' > /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
-```
+[Dockerfile.ci](Dockerfile.ci) builds the app and serves it with nginx on port 8080 as a non-root user. The image contains no backend.
 
 **Build and run:**
 
 ```bash
 # Build the image
-docker build -t arcana-vue:latest .
+docker build -f Dockerfile.ci -t arcana-vue:latest .
 
 # Run the container
-docker run -d -p 8080:80 --name arcana-vue arcana-vue:latest
+docker run -d -p 8080:8080 --name arcana-vue arcana-vue:latest
 
 # Open in browser: http://localhost:8080
 ```
 
-**Docker Compose (`docker-compose.yml`):**
+**Docker Compose** (save this as `docker-compose.yml`; the repository has none):
 
 ```yaml
-version: '3.8'
-
 services:
   arcana-vue:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
     image: arcana-vue:latest
     container_name: arcana-vue
     ports:
-      - "8080:80"
+      - "8080:8080"
     restart: unless-stopped
 ```
 
 ```bash
-# Start services
+# Start services (after `docker rm -f arcana-vue`, if you ran the container above)
 docker compose up -d
 
 # View logs
@@ -604,7 +576,7 @@ spec:
         - name: arcana-vue
           image: arcana-vue:latest
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           resources:
             requests:
               memory: "64Mi"
@@ -615,7 +587,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /
-              port: 80
+              port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
 
@@ -630,7 +602,7 @@ spec:
   ports:
     - protocol: TCP
       port: 80
-      targetPort: 80
+      targetPort: 8080
   type: LoadBalancer
 ```
 
