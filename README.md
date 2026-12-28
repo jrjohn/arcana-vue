@@ -4,7 +4,7 @@
 [![Architecture Rating](.github/badges/architecture-rating-8-8-10-green.svg)](#architecture-evaluation)
 ![Vue](.github/badges/vue-3-5-48-42b883-3d2aeebb.svg)
 ![TypeScript](.github/badges/typescript-6-0-3-blue.svg)
-![Vite](.github/badges/vite-8-4-5-646cff-ef3c9147.svg)
+![Vite](.github/badges/vite-8-4-6-646cff-e1c51aa9.svg)
 
 <!-- agent-managed badges START -->
 <p align="center">
