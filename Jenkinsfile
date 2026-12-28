@@ -79,7 +79,9 @@ pipeline {
                     # (slash-sanitised) BRANCH_NAME in so the name is branch-unique too,
                     # mirroring the already-unique compose project namespace.
                     CNAME="vue-app-test-$(printf '%s' "${BRANCH_NAME}-${BUILD_NUMBER}" | tr -c 'a-zA-Z0-9_.-' '-')"
-                    docker rm -f "${CNAME}" 2>/dev/null || true
+                    trap 'docker rm -fv "${CNAME}" >/dev/null 2>&1 || true' EXIT
+                    trap 'exit 143' TERM INT HUP
+                    docker rm -fv "${CNAME}" 2>/dev/null || true
                     # Jenkins runs this with `sh -e`: a bare failing command would abort the
                     # script before the cleanup below, and the old `rc=$?` line after it was dead
                     # code. Capture the exit code explicitly so vitest's failure (tests or the
@@ -88,7 +90,7 @@ pipeline {
                     docker compose -f docker-compose.test.yml run --name "${CNAME}" --build test || rc=$?
                     rm -rf coverage && mkdir -p coverage
                     docker cp "${CNAME}":/app/coverage/. coverage/ 2>/dev/null || true
-                    docker rm -f "${CNAME}" 2>/dev/null || true
+                    docker rm -fv "${CNAME}" 2>/dev/null || true
                     exit $rc
                 '''
             }
@@ -203,7 +205,9 @@ pipeline {
                     # at once used the same name and one's `docker rm -f` deleted the other's container
                     # (arcana-ios PR-14/PR-15, 2026-09-30: "destination ...:/src must be a directory").
                     AQ="arcana-arch-qube-vue-$(printf '%s' "${BRANCH_NAME}-${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
-                    docker rm -f "$AQ" 2>/dev/null || true
+                    trap 'docker rm -fv "$AQ" >/dev/null 2>&1 || true' EXIT
+                    trap 'exit 143' TERM INT HUP
+                    docker rm -fv "$AQ" 2>/dev/null || true
                     # Version pinned in tools/arch-qube.version (shared with tools/arch-check.sh).
                     # Public ghcr image first, then the private registry. Never :latest — an
                     # unpinned scanner already turned another template's CI red overnight.
@@ -227,7 +231,7 @@ pipeline {
                     docker start -a "$AQ" || AQ_RC=$?   # capture under sh -e so the report is still copied out
                     mkdir -p arch-qube-reports
                     docker cp "$AQ":/output/. arch-qube-reports/ 2>/dev/null || true
-                    docker rm -f "$AQ" 2>/dev/null || true
+                    docker rm -fv "$AQ" 2>/dev/null || true
                     exit $AQ_RC
                 '''
             }
