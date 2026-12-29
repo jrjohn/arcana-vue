@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.2](https://github.com/jrjohn/arcana-vue/compare/v1.6.1...v1.6.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.1 ([#332](https://github.com/jrjohn/arcana-vue/issues/332)) ([605cf15](https://github.com/jrjohn/arcana-vue/commit/605cf151473e8e7778ee6c1ab4c3e0579772a67e))
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.3 ([#336](https://github.com/jrjohn/arcana-vue/issues/336)) ([0849e45](https://github.com/jrjohn/arcana-vue/commit/0849e45723ff6b70df8b0225a37163db2906c51b))
+* **users:** accept one-character CJK names and send the email of the user form ([#328](https://github.com/jrjohn/arcana-vue/issues/328)) ([e89babc](https://github.com/jrjohn/arcana-vue/commit/e89babc479d15bb8d7ece06f5fd4567d5de2f53a))
+
 ## [1.6.1](https://github.com/jrjohn/arcana-vue/compare/v1.6.0...v1.6.1) (2026-12-26)
 
 
