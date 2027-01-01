@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.4](https://github.com/jrjohn/arcana-vue/compare/v1.6.3...v1.6.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vue to v3.5.49 ([#340](https://github.com/jrjohn/arcana-vue/issues/340)) ([871b7ce](https://github.com/jrjohn/arcana-vue/commit/871b7ce8eb9aec2d5239155c601b573db5942fb4))
+
 ## [1.6.3](https://github.com/jrjohn/arcana-vue/compare/v1.6.2...v1.6.3) (2026-12-29)
 
 
