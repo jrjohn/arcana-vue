@@ -376,7 +376,7 @@ tests/
 
 | Feature | Implementation |
 |---------|---------------|
-| XSS Prevention | HTML entity encoding, dangerous pattern removal |
+| XSS Prevention | Vue escapes what the templates show, and no template uses `v-html`; the user form rejects text that looks like a script (`containsXss()`). `sanitizeHtml()` exists for your own use, nothing in the app calls it |
 | URL Validation | `sanitizeUrl()` (http, https, mailto, tel, relative) applied to every avatar URL the API returns before it reaches `<img :src>` (`userMapper.toEntity`) |
 | Input Sanitization | Control character removal, whitespace normalization |
 
